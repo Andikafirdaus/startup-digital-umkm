@@ -1,0 +1,99 @@
+<x-admin-layout>
+    <x-slot name="header">Kelola Produk</x-slot>
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+            <h2 class="font-serif font-bold text-xl text-brown-900">Daftar Produk Kue</h2>
+            <p class="text-xs text-brown-500 mt-0.5">Kelola informasi produk kue, harga, stok, dan jenis penjualan.</p>
+        </div>
+        <a href="{{ route('admin.products.create') }}" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-terracotta text-white hover:bg-terracotta-dark shadow-sm">
+            + Tambah Produk
+        </a>
+    </div>
+
+    {{-- Filter --}}
+    <form method="GET" action="{{ route('admin.products.index') }}" class="bg-white rounded-2xl p-4 border border-cream-200 shadow-warm mb-6 grid grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kue..." class="rounded-xl border-gray-300 col-span-2 lg:col-span-1">
+        <select name="category_id" class="rounded-xl border-gray-300">
+            <option value="">Semua Kategori</option>
+            @foreach ($categories as $cat)
+                <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+            @endforeach
+        </select>
+        <select name="sales_type" class="rounded-xl border-gray-300">
+            <option value="">Semua Jenis</option>
+            <option value="stock" {{ request('sales_type') === 'stock' ? 'selected' : '' }}>Stok</option>
+            <option value="preorder" {{ request('sales_type') === 'preorder' ? 'selected' : '' }}>Pre-order</option>
+        </select>
+        <select name="status" class="rounded-xl border-gray-300">
+            <option value="">Semua Status</option>
+            <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
+            <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
+        </select>
+        <div class="flex gap-1 col-span-2 lg:col-span-1">
+            <button type="submit" class="flex-grow py-2 rounded-xl font-semibold bg-cream-200 text-brown-800">Filter</button>
+            @if (request()->hasAny(['search', 'category_id', 'sales_type', 'status']))
+                <a href="{{ route('admin.products.index') }}" class="px-2 py-2 text-brown-500">Reset</a>
+            @endif
+        </div>
+    </form>
+</x-admin-layout>
+    {{-- Tabel Produk --}}
+    <div class="bg-white rounded-2xl border border-cream-200 shadow-warm overflow-x-auto">
+        <table class="w-full text-xs text-left">
+            <thead class="bg-cream-100/70 border-b border-cream-200 text-brown-700 uppercase font-semibold">
+                <tr>
+                    <th class="px-4 py-3">Produk</th>
+                    <th class="px-4 py-3">Kategori</th>
+                    <th class="px-4 py-3">Harga</th>
+                    <th class="px-4 py-3">Jenis</th>
+                    <th class="px-4 py-3 text-center">Stok / PO</th>
+                    <th class="px-4 py-3 text-center">Status</th>
+                    <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-cream-100">
+                @forelse ($products as $p)
+                    <tr class="hover:bg-cream-50/50">
+                        <td class="px-4 py-3 font-semibold text-brown-900">{{ $p->name }}</td>
+                        <td class="px-4 py-3 text-brown-600">{{ $p->category->name ?? '-' }}</td>
+                        <td class="px-4 py-3 font-semibold text-brown-900">Rp{{ number_format($p->price, 0, ',', '.') }}</td>
+                        <td class="px-4 py-3">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $p->isPreorder() ? 'bg-terracotta-100 text-terracotta-700' : 'bg-sage-100 text-sage-700' }}">
+                                {{ $p->isPreorder() ? 'Pre-order' : 'Stok' }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            @if ($p->isStock())
+                                <span class="px-2 py-0.5 rounded-full font-bold {{ $p->stock <= 5 ? ($p->stock == 0 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800') : 'bg-cream-100 text-brown-700' }}">
+                                    {{ $p->stock }}
+                                </span>
+                            @else
+                                <span class="text-[11px] text-brown-500">{{ $p->preorder_duration ?: '-' }}</span>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $p->is_active ? 'bg-sage-50 text-sage-700 border border-sage-200' : 'bg-gray-100 text-gray-500' }}">
+                                {{ $p->is_active ? 'Aktif' : 'Nonaktif' }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-right space-x-2">
+                            <a href="{{ route('admin.products.edit', $p) }}" class="text-terracotta hover:underline font-medium">Edit</a>
+                            <form method="POST" action="{{ route('admin.products.toggle-status', $p) }}" class="inline">
+                                @csrf @method('PATCH')
+                                <button type="submit" class="text-brown-500 hover:text-brown-800 text-[11px]" onclick="return confirm('Ubah status produk ini?')">
+                                    {{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="px-4 py-8 text-center text-brown-400">Belum ada produk kue.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+        @if ($products->hasPages())
+            <div class="p-4 border-t border-cream-100">{{ $products->links() }}</div>
+        @endif
+    </div>
+

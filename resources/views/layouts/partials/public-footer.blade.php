@@ -1,0 +1,58 @@
+<footer class="bg-brown-900 text-cream-100 border-t border-brown-800 mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {{-- Info Usaha --}}
+            <div>
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-8 h-8 rounded-xl bg-terracotta text-white flex items-center justify-center font-serif font-bold text-base">MD</div>
+                    <span class="font-serif font-bold text-lg text-cream-50">{{ config('mamadika.name') }}</span>
+                </div>
+                <p class="text-xs text-cream-200/80 leading-relaxed mb-4">
+                    {{ config('mamadika.tagline') }}
+                </p>
+                <p class="text-xs text-cream-200/60">
+                    // TBD: Alamat lengkap usaha: {{ config('mamadika.address') }}
+                </p>
+            </div>
+
+            {{-- Layanan --}}
+            <div>
+                <h4 class="font-serif font-semibold text-sm text-cream-50 mb-3">Layanan Kami</h4>
+                <ul class="space-y-2 text-xs text-cream-200/80">
+                    <li class="flex items-start gap-2">
+                        <span class="text-sage-light">✓</span>
+                        <span><strong>Delivery</strong>: Pengantaran ke rumah sesuai zona jarak yang ditentukan.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-sage-light">✓</span>
+                        <span><strong>Pickup</strong>: Ambil langsung di tempat tanpa biaya pengiriman (Rp0).</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-sage-light">✓</span>
+                        <span><strong>Pre-order</strong>: Pesan kue khusus untuk hajatan, rapat, atau acara keluarga.</span>
+                    </li>
+                </ul>
+            </div>
+
+            {{-- Kontak --}}
+            <div>
+                <h4 class="font-serif font-semibold text-sm text-cream-50 mb-3">Pemesanan & Kontak</h4>
+                <p class="text-xs text-cream-200/80 mb-3">
+                    Untuk pertanyaan, pesanan khusus, atau kendala, hubungi kami via WhatsApp:
+                </p>
+                <a href="https://wa.me/{{ config('mamadika.whatsapp') }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors">
+                    Chat WhatsApp
+                </a>
+                <p class="text-[11px] text-cream-200/50 mt-3">// TBD: Nomor resmi belum ditentukan</p>
+            </div>
+        </div>
+
+        <div class="border-t border-brown-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-cream-200/50 gap-2">
+            <p>&copy; {{ date('Y') }} {{ config('mamadika.name') }}. All rights reserved. (Tugas UAS Startup Digital)</p>
+            <p>Dibuat dengan Laravel & Tailwind CSS</p>
+        </div>
+    </div>
+</footer>

@@ -4,8 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ isset($title) ? $title . ' — ' : '' }}{{ config('mamadika.name', 'Mama Dika') }}</title>
-    <meta name="description" content="{{ config('mamadika.tagline') }}">
+    <title>{{ isset($title) ? $title . ' — ' : '' }}{{ config('topleslokal.name', 'Toples Lokal') }}</title>
+    <meta name="description" content="{{ config('topleslokal.tagline') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 
     <!-- Google Fonts: Playfair Display (serif) + Plus Jakarta Sans (sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

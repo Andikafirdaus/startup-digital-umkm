@@ -29,11 +29,6 @@ class CategorySeeder extends Seeder
                 'description' => 'Aneka jajanan tradisional khas pasar. (Data dummy untuk pengujian)',
                 'is_active'   => true,
             ],
-            [
-                'name'        => 'Kue Ultah & Pesan Khusus (Dummy)',
-                'description' => 'Kue yang dibuat sesuai pesanan untuk acara tertentu. (Data dummy untuk pengujian)',
-                'is_active'   => true,
-            ],
         ];
 
         foreach ($categories as $category) {

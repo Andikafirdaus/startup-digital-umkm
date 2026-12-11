@@ -16,9 +16,9 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         $admin = User::firstOrCreate(
-            ['email' => 'admin@mamadika.test'],
+            ['email' => 'admin@topleslokal.test'],
             [
-                'name'              => 'Admin Mama Dika',
+                'name'              => 'Admin Toples Lokal',
                 'password'          => Hash::make('admin123dummy'), // Ganti saat production
                 'email_verified_at' => now(),
                 'phone'             => null, // TBD: nomor WhatsApp usaha belum ditentukan
@@ -32,6 +32,6 @@ class AdminSeeder extends Seeder
             $admin->forceFill(['role' => User::ROLE_ADMIN])->save();
         }
 
-        $this->command->info('Admin seeded: admin@mamadika.test');
+        $this->command->info('Admin seeded: admin@topleslokal.test');
     }
 }

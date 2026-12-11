@@ -41,4 +41,10 @@ class ShippingZone extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    public function isApplicable(float $distanceKm): bool
+    {
+        return $distanceKm >= (float) $this->min_distance
+            && $distanceKm <= (float) $this->max_distance;
+    }
 }

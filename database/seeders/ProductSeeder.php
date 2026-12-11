@@ -18,21 +18,18 @@ class ProductSeeder extends Seeder
         $kueBasah  = Category::where('name', 'Kue Basah (Dummy)')->first();
         $kueKering = Category::where('name', 'Kue Kering (Dummy)')->first();
         $jajanan   = Category::where('name', 'Jajanan Pasar (Dummy)')->first();
-        $kueKhusus = Category::where('name', 'Kue Ultah & Pesan Khusus (Dummy)')->first();
-
-        if (!$kueBasah || !$kueKering || !$jajanan || !$kueKhusus) {
+        if (!$kueBasah || !$kueKering || !$jajanan) {
             $this->command->error('Kategori belum ada. Jalankan CategorySeeder terlebih dahulu.');
             return;
         }
 
         $products = $this->stockProducts($kueBasah->id, $kueKering->id, $jajanan->id);
-        $products = array_merge($products, $this->preorderProducts($kueKhusus->id));
 
         foreach ($products as $product) {
             Product::firstOrCreate(['slug' => $product['slug']], $product);
         }
 
-        $this->command->info('Products seeded: ' . count($products) . ' produk (5 stock, 2 preorder).');
+        $this->command->info('Products seeded: ' . count($products) . ' produk (5 stock).');
     }
 
     /** 5 produk tipe STOCK */
@@ -87,28 +84,4 @@ class ProductSeeder extends Seeder
         ];
     }
 
-    /** 2 produk tipe PREORDER */
-    private function preorderProducts(int $kueKhususId): array
-    {
-        return [
-            [
-                'category_id' => $kueKhususId, 'name' => 'Kue Ultah Custom (Dummy)',
-                'slug' => 'kue-ultah-custom-dummy',
-                'description' => 'Kue ultah custom sesuai tema dan ukuran. DUMMY — harga asli: TBD. Batas maks preorder: TBD.',
-                'price' => 150000, 'image' => null, // TBD
-                'sales_type' => Product::SALES_TYPE_PREORDER, 'stock' => null,
-                'preorder_duration' => '3-5 hari kerja', // TBD: batas maksimal preorder belum ditentukan
-                'is_best_seller' => false, 'is_recommended' => true, 'is_active' => true,
-            ],
-            [
-                'category_id' => $kueKhususId, 'name' => 'Hampers Kue Lebaran (Dummy)',
-                'slug' => 'hampers-kue-lebaran-dummy',
-                'description' => 'Hampers aneka kue kering pilihan berbagai ukuran. DUMMY — harga asli: TBD. Batas maks preorder: TBD.',
-                'price' => 120000, 'image' => null, // TBD
-                'sales_type' => Product::SALES_TYPE_PREORDER, 'stock' => null,
-                'preorder_duration' => '5-7 hari kerja', // TBD: batas maksimal preorder belum ditentukan
-                'is_best_seller' => false, 'is_recommended' => false, 'is_active' => true,
-            ],
-        ];
-    }
 }

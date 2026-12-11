@@ -19,7 +19,7 @@ export default {
             },
 
             colors: {
-                // Tema Mama Dika: hangat, rumahan, bersih
+                // Tema Toples Lokal: hangat, rumahan, bersih
                 cream: {
                     50:  '#fdfaf5',
                     100: '#faf3e7',

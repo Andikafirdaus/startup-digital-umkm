@@ -26,7 +26,7 @@ return new class extends Migration
                   ->nullable()
                   ->constrained('shipping_zones')
                   ->restrictOnDelete(); // Nullable: kosong untuk pickup
-            $table->decimal('distance', 5, 1)->nullable(); // Jarak dalam km, null untuk pickup. // TBD: apakah admin boleh mengubah ongkir manual
+            $table->decimal('distance', 5, 1)->nullable(); // Jarak tempuh jalan dalam km, null untuk pickup.
             $table->integer('shipping_cost')->default(0); // 0 untuk pickup
             $table->string('recipient_name');
             $table->string('recipient_phone');

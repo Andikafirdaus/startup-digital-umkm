@@ -4,14 +4,14 @@
             {{-- Info Usaha --}}
             <div>
                 <div class="flex items-center gap-2 mb-3">
-                    <div class="w-8 h-8 rounded-xl bg-terracotta text-white flex items-center justify-center font-serif font-bold text-base">MD</div>
-                    <span class="font-serif font-bold text-lg text-cream-50">{{ config('mamadika.name') }}</span>
+                    <div class="w-8 h-8 rounded-xl bg-terracotta text-white flex items-center justify-center font-serif font-bold text-base">TL</div>
+                    <span class="font-serif font-bold text-lg text-cream-50">{{ config('topleslokal.name') }}</span>
                 </div>
                 <p class="text-xs text-cream-200/80 leading-relaxed mb-4">
-                    {{ config('mamadika.tagline') }}
+                    {{ config('topleslokal.tagline') }}
                 </p>
                 <p class="text-xs text-cream-200/60">
-                    // TBD: Alamat lengkap usaha: {{ config('mamadika.address') }}
+                    Wilayah: {{ config('topleslokal.address') }}
                 </p>
             </div>
 
@@ -40,7 +40,7 @@
                 <p class="text-xs text-cream-200/80 mb-3">
                     Untuk pertanyaan, pesanan khusus, atau kendala, hubungi kami via WhatsApp:
                 </p>
-                <a href="https://wa.me/{{ config('mamadika.whatsapp') }}"
+                <a href="https://wa.me/{{ config('topleslokal.whatsapp') }}"
                    target="_blank"
                    rel="noopener noreferrer"
                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors">
@@ -51,7 +51,7 @@
         </div>
 
         <div class="border-t border-brown-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-cream-200/50 gap-2">
-            <p>&copy; {{ date('Y') }} {{ config('mamadika.name') }}. All rights reserved. (Tugas UAS Startup Digital)</p>
+            <p>&copy; {{ date('Y') }} {{ config('topleslokal.name') }}. All rights reserved. (Tugas UAS Startup Digital)</p>
             <p>Dibuat dengan Laravel & Tailwind CSS</p>
         </div>
     </div>

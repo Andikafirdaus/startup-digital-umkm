@@ -45,6 +45,8 @@ class Order extends Model
         'delivery_method',
         'shipping_zone_id',
         'distance',
+        'delivery_latitude',
+        'delivery_longitude',
         'shipping_cost',
         'recipient_name',
         'recipient_phone',

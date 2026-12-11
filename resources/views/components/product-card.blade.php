@@ -16,7 +16,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                           d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.87c1.355 0 2.697.056 4.024.166C17.155 8.51 18 9.473 18 10.608v2.513M15 8.25v-1.5m-6 1.5v-1.5M3 16.5l1.5-.75a3.354 3.354 0 013 0 3.354 3.354 0 003 0 3.354 3.354 0 013 0 3.354 3.354 0 013 0l1.5.75M3 16.5V18a2.25 2.25 0 002.25 2.25h13.5A2.25 2.25 0 0021 18v-1.5"/>
                 </svg>
-                <span class="text-xs text-brown-400 mt-1">{{ $product->category->name ?? 'Kue Mama Dika' }}</span>
+                <span class="text-xs text-brown-400 mt-1">{{ $product->category->name ?? 'Toples Lokal' }}</span>
             </div>
         @endif
 

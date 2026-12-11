@@ -3,7 +3,7 @@
 
     <div class="bg-cream-100/60 border-b border-cream-200 py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 class="font-serif font-bold text-3xl sm:text-4xl text-brown-900 mb-2">Katalog Kue Mama Dika</h1>
+            <h1 class="font-serif font-bold text-3xl sm:text-4xl text-brown-900 mb-2">Katalog Kudapan Toples Lokal</h1>
             <p class="text-xs sm:text-sm text-brown-600">Pilihan aneka kue tradisional rumahan, tersedia siap stok maupun pre-order.</p>
         </div>
     </div>
@@ -45,7 +45,7 @@
         @if ($products->isEmpty())
             <div class="bg-white rounded-3xl p-12 text-center border border-cream-200 shadow-warm max-w-md mx-auto my-8">
                 <div class="w-12 h-12 rounded-2xl bg-cream-100 text-brown-400 flex items-center justify-center mx-auto mb-3 font-serif font-bold text-xl">
-                    MD
+                    TL
                 </div>
                 <h3 class="font-serif font-bold text-lg text-brown-900 mb-1">Kue Tidak Ditemukan</h3>
                 <p class="text-xs text-brown-500 mb-4">Coba ubah kata kunci atau reset filter pencarian Anda.</p>

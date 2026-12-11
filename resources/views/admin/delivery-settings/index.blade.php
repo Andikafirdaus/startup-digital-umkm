@@ -1,0 +1,146 @@
+<x-admin-layout>
+    <x-slot name="header">Pengiriman & Lokasi Toko</x-slot>
+
+    <div class="space-y-6">
+        <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
+            <div class="mb-5">
+                <h2 class="font-serif font-bold text-lg text-brown-900">Lokasi Asal Pengiriman</h2>
+                <p class="text-xs text-brown-500 mt-1">Cari alamat toko atau klik peta untuk menentukan titik asal jarak pengiriman.</p>
+            </div>
+            @if ($errors->any())
+                <div class="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                    <ul class="list-disc pl-5">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                </div>
+            @endif
+            <form method="POST" action="{{ route('admin.delivery-settings.store') }}" id="store-form" class="space-y-4">
+                @csrf @method('PATCH')
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="md:col-span-3">
+                        <label for="store-address" class="block text-xs font-semibold text-brown-700 mb-1.5">Alamat toko</label>
+                        <div class="flex gap-2">
+                            <input id="store-address" name="address" value="{{ old('address', $settings?->address ?? config('topleslokal.address')) }}" required maxlength="500" class="w-full py-2.5 px-4 rounded-xl border-cream-300 text-sm focus:border-terracotta focus:ring focus:ring-terracotta/20" placeholder="Masukkan alamat toko">
+                            <button type="button" id="find-address" class="shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-cream-200 text-brown-800 hover:bg-cream-300">Cari di peta</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="store-lat" class="block text-xs font-semibold text-brown-700 mb-1.5">Latitude</label>
+                        <input id="store-lat" name="latitude" type="number" step="any" min="-90" max="90" value="{{ old('latitude', $settings?->latitude ?? config('topleslokal.store_latitude')) }}" required class="w-full py-2.5 px-4 rounded-xl border-cream-300 text-sm" placeholder="-6.1234567">
+                    </div>
+                    <div>
+                        <label for="store-lng" class="block text-xs font-semibold text-brown-700 mb-1.5">Longitude</label>
+                        <input id="store-lng" name="longitude" type="number" step="any" min="-180" max="180" value="{{ old('longitude', $settings?->longitude ?? config('topleslokal.store_longitude')) }}" required class="w-full py-2.5 px-4 rounded-xl border-cream-300 text-sm" placeholder="105.1234567">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="button" id="use-store-gps" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-cream-300 text-brown-700 hover:bg-cream-50">Pakai lokasi perangkat</button>
+                    </div>
+                </div>
+                <div id="store-map" class="h-80 rounded-2xl border border-cream-200 overflow-hidden"></div>
+                <p class="text-xs text-brown-500">Geser pin atau klik peta untuk memperbaiki titik toko. Alamat dapat dicari, lalu koordinat akan terisi otomatis.</p>
+                <button type="submit" class="px-5 py-3 rounded-xl text-xs font-semibold bg-terracotta text-white hover:bg-terracotta-dark">Simpan lokasi toko</button>
+            </form>
+        </section>
+
+        <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
+            <div class="mb-5">
+                <h2 class="font-serif font-bold text-lg text-brown-900">Zona & Tarif Ongkir</h2>
+                <p class="text-xs text-brown-500 mt-1">Atur rentang jarak jalan dan biaya yang digunakan checkout. Zona harus tidak tumpang tindih agar tarifnya jelas.</p>
+            </div>
+            <div class="space-y-3">
+                @forelse ($zones as $zone)
+                    <form method="POST" action="{{ route('admin.delivery-settings.zones.update', $zone) }}" class="grid grid-cols-1 md:grid-cols-[1.3fr_1fr_1fr_1fr_auto_auto] gap-3 items-end p-4 rounded-2xl border border-cream-200">
+                        @csrf @method('PATCH')
+                        <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Nama zona</label><input name="name" required maxlength="100" value="{{ $zone->name }}" class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
+                        <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Dari (km)</label><input name="min_distance" type="number" min="0" step="0.1" required value="{{ $zone->min_distance }}" class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
+                        <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Sampai (km)</label><input name="max_distance" type="number" min="0" step="0.1" required value="{{ $zone->max_distance }}" class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
+                        <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Ongkir (Rp)</label><input name="shipping_cost" type="number" min="0" step="1000" required value="{{ $zone->shipping_cost }}" class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
+                        <label class="flex items-center gap-2 text-xs text-brown-700 pb-2"><input type="checkbox" name="is_active" value="1" @checked($zone->is_active)> Aktif</label>
+                        <button class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-terracotta text-white hover:bg-terracotta-dark">Simpan</button>
+                    </form>
+                @empty
+                    <p class="p-4 text-sm text-brown-500 bg-cream-50 rounded-xl">Belum ada zona ongkir.</p>
+                @endforelse
+            </div>
+            <div class="mt-6 pt-5 border-t border-cream-200">
+                <h3 class="font-semibold text-sm text-brown-900 mb-3">Tambah zona ongkir</h3>
+                <form method="POST" action="{{ route('admin.delivery-settings.zones.store') }}" class="grid grid-cols-1 md:grid-cols-[1.3fr_1fr_1fr_1fr_auto_auto] gap-3 items-end">
+                    @csrf
+                    <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Nama zona</label><input name="name" required maxlength="100" placeholder="Zona baru" class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
+                    <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Dari (km)</label><input name="min_distance" type="number" min="0" step="0.1" required class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
+                    <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Sampai (km)</label><input name="max_distance" type="number" min="0" step="0.1" required class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
+                    <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Ongkir (Rp)</label><input name="shipping_cost" type="number" min="0" step="1000" required class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
+                    <label class="flex items-center gap-2 text-xs text-brown-700 pb-2"><input type="checkbox" name="is_active" value="1" checked> Aktif</label>
+                    <button class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-sage-700 text-white hover:bg-sage-800">Tambah</button>
+                </form>
+            </div>
+            <p class="mt-4 text-[11px] leading-relaxed text-brown-500">Peringatan: pesanan yang sudah dibuat menyimpan ongkir saat checkout. Perubahan zona hanya berlaku untuk pesanan berikutnya.</p>
+        </section>
+    </div>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAo6h1UMRiBHBoJZJ927NRwBLnOr4XXQCtrisL4=" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQC7B9OL524QhPjUz9PcVnB2fYfB3g4fC7eXZmHwU=" crossorigin=""></script>
+    <script>
+        (() => {
+            const latInput = document.getElementById('store-lat');
+            const lngInput = document.getElementById('store-lng');
+            const addressInput = document.getElementById('store-address');
+            const lat = parseFloat(latInput.value) || -6.2086;
+            const lng = parseFloat(lngInput.value) || 105.9061;
+            const map = L.map('store-map').setView([lat, lng], 14);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+            const marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+
+            const syncPoint = (point) => {
+                latInput.value = point.lat.toFixed(7);
+                lngInput.value = point.lng.toFixed(7);
+                marker.setLatLng(point);
+            };
+            map.on('click', (event) => syncPoint(event.latlng));
+            marker.on('dragend', () => syncPoint(marker.getLatLng()));
+            [latInput, lngInput].forEach((input) => input.addEventListener('change', () => {
+                const next = { lat: parseFloat(latInput.value), lng: parseFloat(lngInput.value) };
+                if (Number.isFinite(next.lat) && Number.isFinite(next.lng)) {
+                    syncPoint(next);
+                    map.panTo(next);
+                }
+            }));
+
+            document.getElementById('find-address').addEventListener('click', async () => {
+                const query = addressInput.value.trim();
+                if (!query) return;
+                const button = document.getElementById('find-address');
+                button.disabled = true;
+                button.textContent = 'Mencari…';
+                try {
+                    const response = await fetch('{{ route('admin.delivery-settings.search-address') }}', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '{{ csrf_token() }}' },
+                        body: JSON.stringify({ address: query })
+                    });
+                    const found = await response.json();
+                    if (!response.ok) throw new Error(found.message || 'Alamat tidak ditemukan.');
+                    const point = { lat: Number(found.latitude), lng: Number(found.longitude) };
+                    syncPoint(point);
+                    addressInput.value = found.label || query;
+                    map.flyTo(point, 17);
+                } catch (error) {
+                    alert(error.message || 'Pencarian alamat gagal. Silakan coba lagi.');
+                } finally {
+                    button.disabled = false;
+                    button.textContent = 'Cari di peta';
+                }
+            });
+
+            document.getElementById('use-store-gps').addEventListener('click', () => {
+                if (!navigator.geolocation) { alert('Browser tidak mendukung GPS.'); return; }
+                navigator.geolocation.getCurrentPosition((position) => {
+                    const point = { lat: position.coords.latitude, lng: position.coords.longitude };
+                    syncPoint(point);
+                    map.flyTo(point, 17);
+                }, () => alert('Lokasi tidak tersedia atau izin lokasi ditolak.'));
+            });
+        })();
+    </script>
+</x-admin-layout>

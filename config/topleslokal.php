@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Konfigurasi global untuk website Mama Dika.
+ * Konfigurasi global untuk website Toples Lokal.
  * Semua nilai TBD (belum ditentukan) menggunakan placeholder yang jelas.
  * Ambil dari env() agar mudah diganti tanpa mengubah kode.
  * Jangan memasukkan data rahasia di sini.
@@ -14,8 +14,8 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'name'    => env('MAMADIKA_NAME', 'Mama Dika'),
-    'tagline' => env('MAMADIKA_TAGLINE', 'Kue Tradisional Rumahan, Dibuat dengan Cinta'), // TBD: slogan asli belum ditentukan
+    'name'    => env('TOPLESLOKAL_NAME', 'Toples Lokal'),
+    'tagline' => env('TOPLESLOKAL_TAGLINE', 'Kudapan Lokal, Pengalaman Digital'),
 
     /*
     |--------------------------------------------------------------------------
@@ -24,10 +24,13 @@ return [
     */
 
     // TBD: nomor WhatsApp usaha belum ditentukan — gunakan format 62xxx (tanpa +)
-    'whatsapp' => env('MAMADIKA_WHATSAPP', '6280000000000'), // TBD
+    'whatsapp' => env('TOPLESLOKAL_WHATSAPP', '6280000000000'), // TBD
 
     // TBD: alamat usaha dan detail lokasi pickup belum ditentukan
-    'address'  => env('MAMADIKA_ADDRESS', 'Alamat usaha belum ditentukan'), // TBD
+    'address'  => env('TOPLESLOKAL_ADDRESS', 'Kecamatan Pontang dan sekitarnya'), // TBD
+    'store_latitude' => env('TOPLESLOKAL_STORE_LATITUDE'), // Nilai dari panel admin mengoverride env.
+    'store_longitude' => env('TOPLESLOKAL_STORE_LONGITUDE'),
+    'store_settings_from_database' => env('TOPLESLOKAL_STORE_SETTINGS_FROM_DATABASE', true),
 
     /*
     |--------------------------------------------------------------------------

@@ -2,10 +2,12 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-20">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
-                <div class="w-10 h-10 rounded-2xl bg-terracotta text-white flex items-center justify-center font-serif font-bold text-xl shadow-warm">MD</div>
+                <div class="w-10 h-10 rounded-2xl bg-cream-100 flex items-center justify-center overflow-hidden shadow-warm">
+                                    <img src="{{ asset('images/logo-icon.png') }}" alt="Logo Toples Lokal" class="h-9 w-9 object-contain" />
+                                </div>
                 <div>
-                    <span class="font-serif font-bold text-xl text-brown-900 block leading-tight">{{ config('mamadika.name') }}</span>
-                    <span class="text-[11px] text-brown-400 block -mt-0.5">Kue Tradisional Rumahan</span>
+                    <span class="font-serif font-bold text-xl text-brown-900 block leading-tight">{{ config('topleslokal.name') }}</span>
+                    <span class="text-[11px] text-brown-400 block -mt-0.5">{{ config('topleslokal.tagline') }}</span>
                 </div>
             </a>
 
@@ -17,13 +19,31 @@
             </nav>
 
             <div class="hidden md:flex items-center gap-2">
-                <a href="https://wa.me/{{ config('mamadika.whatsapp') }}" target="_blank" rel="noopener noreferrer"
+                <a href="https://wa.me/{{ config('topleslokal.whatsapp') }}" target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sage-50 text-sage-700 hover:bg-sage-100 border border-sage-200">
                     WhatsApp
                 </a>
-                <button disabled title="Keranjang segera hadir (Tahap 3)" class="p-2 text-brown-300 cursor-not-allowed">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                </button>
+                @auth
+                    @php
+                        $cartQty = Auth::user()->cart?->getTotalQuantity() ?? 0;
+                    @endphp
+                    <a href="{{ route('cart.index') }}"
+                       class="relative p-2 text-brown-700 hover:text-terracotta transition-colors"
+                       title="Keranjang Belanja">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                        @if ($cartQty > 0)
+                            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-terracotta text-white text-[10px] font-bold flex items-center justify-center">
+                                {{ $cartQty > 99 ? '99+' : $cartQty }}
+                            </span>
+                        @endif
+                    </a>
+                @else
+                    <a href="{{ route('login') }}"
+                       class="p-2 text-brown-400 hover:text-terracotta transition-colors"
+                       title="Masuk untuk melihat keranjang">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    </a>
+                @endauth
                 @auth
                     <div class="relative">
                         <button @click="userOpen = !userOpen" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm text-brown-800 hover:bg-cream-100">
@@ -34,7 +54,8 @@
                             @if (Auth::user()->isAdmin())
                                 <a href="{{ route('admin.dashboard') }}" class="block px-3 py-1.5 font-semibold text-terracotta hover:bg-cream-50">Panel Admin</a>
                             @endif
-                            <span class="flex justify-between px-3 py-1.5 text-brown-400"><span>Riwayat Pesanan</span><span class="text-[10px] bg-cream-100 px-1 rounded">Segera</span></span>
+                            <a href="{{ route('cart.index') }}" class="block px-3 py-1.5 text-brown-700 hover:bg-cream-50 font-medium">Keranjang ({{ $cartQty }})</a>
+                            <a href="{{ route('orders.index') }}" class="block px-3 py-1.5 text-brown-700 hover:bg-cream-50 font-medium">Riwayat Pesanan</a>
                             <a href="{{ route('profile.edit') }}" class="block px-3 py-1.5 text-brown-700 hover:bg-cream-50">Profil</a>
                             <form method="POST" action="{{ route('logout') }}">@csrf
                                 <button type="submit" class="w-full text-left px-3 py-1.5 text-red-600 hover:bg-red-50">Keluar</button>
@@ -60,9 +81,11 @@
         <a href="{{ route('home') }}#layanan" class="block py-1 text-brown-800">Layanan</a>
         <div class="pt-2 border-t border-cream-100">
             @auth
-                @if(Auth::user()->isAdmin())
-                    <a href="{{ route('admin.dashboard') }}" class="block py-1 font-semibold text-terracotta">Panel Admin</a>
+                @if (Auth::user()->isAdmin())
+                    <a href="{{ route('admin.dashboard') }}" class="block py-1 text-terracotta font-semibold">Panel Admin</a>
                 @endif
+                <a href="{{ route('cart.index') }}" class="block py-1 text-brown-700 font-medium">Keranjang ({{ Auth::user()->cart?->getTotalQuantity() ?? 0 }})</a>
+                <a href="{{ route('orders.index') }}" class="block py-1 text-brown-700 font-medium">Riwayat Pesanan</a>
                 <a href="{{ route('profile.edit') }}" class="block py-1 text-brown-700">Profil ({{ Auth::user()->name }})</a>
                 <form method="POST" action="{{ route('logout') }}">@csrf
                     <button type="submit" class="w-full text-left py-1 text-red-600">Keluar</button>

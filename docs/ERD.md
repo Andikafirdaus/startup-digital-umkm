@@ -1,4 +1,4 @@
-# ERD — Mama Dika
+# ERD — Toples Lokal
 
 > Diagram ini dibuat menggunakan sintaks **Mermaid ER Diagram**.
 > Render dengan [Mermaid Live Editor](https://mermaid.live) atau ekstensi VS Code.

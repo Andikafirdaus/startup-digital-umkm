@@ -1,0 +1,39 @@
+<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="basahBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f9ecd9"/>
+      <stop offset="100%" stop-color="#ebd2b0"/>
+    </linearGradient>
+    <linearGradient id="basahPlate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffdf9"/>
+      <stop offset="100%" stop-color="#ead7bd"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#basahBg)"/>
+  <circle cx="345" cy="40" r="70" fill="#fffaf2" opacity="0.45"/>
+  <circle cx="48" cy="220" r="85" fill="#c05a2d" opacity="0.08"/>
+
+  <!-- Piring Saji & Daun Pisang -->
+  <ellipse cx="204" cy="198" rx="132" ry="20" fill="#6b4423" opacity="0.14"/>
+  <ellipse cx="200" cy="186" rx="135" ry="34" fill="url(#basahPlate)" stroke="#8b5e2f" stroke-width="3.5"/>
+  <ellipse cx="200" cy="180" rx="108" ry="23" fill="#728f72" stroke="#4e3019" stroke-width="2.5"/>
+
+  <!-- Kue Lapis -->
+  <path d="M98 175 L118 92 Q120 84 130 84 H212 Q222 84 224 92 L244 175 Z" fill="#c05a2d" stroke="#4e3019" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M106 142 H236 L242 168 H100 Z" fill="#faf3e7" stroke="#4e3019" stroke-width="2.5"/>
+  <path d="M112 115 H230 L235 138 H107 Z" fill="#e57a52" stroke="#4e3019" stroke-width="2.5"/>
+  <path d="M117 92 Q119 85 128 85 H214 Q223 85 225 92 L229 111 H113 Z" fill="#728f72" stroke="#4e3019" stroke-width="2.5"/>
+
+  <!-- Klepon -->
+  <circle cx="282" cy="162" r="24" fill="#728f72" stroke="#4e3019" stroke-width="3.5"/>
+  <circle cx="322" cy="172" r="20" fill="#8aa382" stroke="#4e3019" stroke-width="3.5"/>
+  <circle cx="276" cy="155" r="3.5" fill="#fdfaf5"/>
+  <circle cx="288" cy="165" r="3.5" fill="#fdfaf5"/>
+  <circle cx="282" cy="174" r="3" fill="#fdfaf5"/>
+  <circle cx="318" cy="167" r="3" fill="#fdfaf5"/>
+  <circle cx="328" cy="176" r="2.8" fill="#fdfaf5"/>
+
+  <!-- Daun Pandan -->
+  <path d="M142 82 C158 50 185 45 206 47 C194 72 174 82 146 84 Z" fill="#8aa382" stroke="#4e3019" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M44 52 H74 M59 37 V67" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+</svg>

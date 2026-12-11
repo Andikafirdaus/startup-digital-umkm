@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('mamadika.name', 'Mama Dika') }}</title>
+    <title>{{ config('topleslokal.name', 'Toples Lokal') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,13 +16,13 @@
 <body class="font-sans text-brown antialiased bg-cream-100 min-h-screen flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
     <div class="w-full max-w-md">
         <div class="text-center mb-8">
-            <a href="{{ route('home') }}" class="inline-flex flex-col items-center gap-2 group">
-                <div class="w-14 h-14 rounded-2xl bg-terracotta text-white flex items-center justify-center font-serif font-bold text-2xl shadow-warm group-hover:scale-105 transition-transform">
-                    MD
+            <a href="{{ route('home') }}" class="inline-flex flex-col items-center gap-2.5 group">
+                <div class="w-16 h-16 rounded-2xl bg-cream-50 flex items-center justify-center overflow-hidden shadow-warm group-hover:scale-105 transition-transform">
+                    <img src="{{ asset('images/logo-icon.png') }}" alt="Logo Toples Lokal" class="w-14 h-14 object-contain" />
                 </div>
                 <div>
-                    <span class="font-serif font-bold text-2xl text-brown-900 block">{{ config('mamadika.name') }}</span>
-                    <span class="text-xs text-brown-500">{{ config('mamadika.tagline') }}</span>
+                    <span class="font-serif font-bold text-2xl text-brown-900 block">{{ config('topleslokal.name') }}</span>
+                    <span class="text-xs text-brown-500">{{ config('topleslokal.tagline') }}</span>
                 </div>
             </a>
         </div>

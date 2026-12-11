@@ -27,7 +27,7 @@
                         <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
                     @else
                         <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-cream-100 to-cream-200 text-brown-400 p-8 text-center">
-                            <span class="font-serif font-bold text-5xl text-brown-300 mb-2">MD</span>
+                            <span class="font-serif font-bold text-5xl text-brown-300 mb-2">TL</span>
                             <span class="text-sm font-medium text-brown-600">{{ $product->name }}</span>
                             <span class="text-xs text-brown-400 mt-1">// TBD: Foto asli belum tersedia</span>
                         </div>
@@ -80,24 +80,55 @@
                 </div>
             </div>
         </div>
-                    {{-- Tombol Keranjang Placeholder & WA --}}
+                    {{-- Tombol Keranjang & WA --}}
                     <div class="pt-6 border-t border-cream-200 space-y-3">
+                        @if (session('success'))
+                            <div class="p-3 rounded-2xl bg-sage-50 border border-sage-200 text-sage-800 text-xs font-medium flex items-center justify-between gap-2">
+                                <span>{{ session('success') }}</span>
+                                <a href="{{ route('cart.index') }}" class="underline font-semibold shrink-0">Lihat Keranjang</a>
+                            </div>
+                        @endif
+                        @if (session('error'))
+                            <div class="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                                {{ session('error') }}
+                            </div>
+                        @endif
+
                         <div class="flex items-center gap-3">
-                            {{-- // Tahap 3: Logika tambah keranjang diaktifkan di Tahap 3 --}}
-                            <button type="button" disabled
-                                    class="flex-grow py-3.5 px-6 rounded-2xl font-semibold text-sm bg-cream-200 text-brown-400 cursor-not-allowed flex items-center justify-center gap-2 border border-cream-300">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                                Tambah ke Keranjang (Segera)
-                            </button>
-                            <a href="https://wa.me/{{ config('mamadika.whatsapp') }}?text={{ urlencode('Halo Mama Dika, saya tertarik dengan kue: ' . $product->name) }}"
+                            @auth
+                                @if ($product->isStock() && ($product->stock ?? 0) <= 0)
+                                    <button type="button" disabled
+                                            class="flex-grow py-3.5 px-6 rounded-2xl font-semibold text-sm bg-cream-200 text-brown-400 cursor-not-allowed flex items-center justify-center gap-2 border border-cream-300">
+                                        Stok Habis
+                                    </button>
+                                @else
+                                    <form method="POST" action="{{ route('cart.store') }}" class="flex-grow flex items-center gap-2">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                        <label for="quantity" class="sr-only">Jumlah</label>
+                                        <input id="quantity" type="number" name="quantity" value="1" min="1"
+                                               max="{{ $product->isStock() ? max(1, (int) $product->stock) : 99 }}"
+                                               class="w-20 py-3.5 px-3 rounded-2xl border-cream-300 text-center text-sm font-semibold text-brown-900 focus:border-terracotta focus:ring focus:ring-terracotta/20">
+                                        <button type="submit"
+                                                class="flex-grow py-3.5 px-5 rounded-2xl font-semibold text-sm bg-terracotta text-white hover:bg-terracotta-dark transition-colors shadow-warm flex items-center justify-center gap-2">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                                            Tambah ke Keranjang
+                                        </button>
+                                    </form>
+                                @endif
+                            @else
+                                <a href="{{ route('login') }}"
+                                   class="flex-grow py-3.5 px-6 rounded-2xl font-semibold text-sm bg-terracotta text-white hover:bg-terracotta-dark transition-colors shadow-warm flex items-center justify-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                                    Masuk untuk Memesan
+                                </a>
+                            @endauth
+                            <a href="https://wa.me/{{ config('topleslokal.whatsapp') }}?text={{ urlencode('Halo Toples Lokal, saya tertarik dengan produk: ' . $product->name) }}"
                                target="_blank" rel="noopener noreferrer"
                                class="py-3.5 px-5 rounded-2xl font-semibold text-sm bg-sage text-white hover:bg-sage-dark shrink-0">
                                 Tanya WA
                             </a>
                         </div>
-                        <p class="text-[11px] text-brown-400 text-center">
-                            // Tahap 3: Fitur keranjang sedang disiapkan. Hubungi kami via WhatsApp untuk pemesanan saat ini.
-                        </p>
                     </div>
                 </div>
             </div>

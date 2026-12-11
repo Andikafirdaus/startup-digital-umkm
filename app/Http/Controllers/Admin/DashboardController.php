@@ -25,6 +25,10 @@ class DashboardController extends Controller
                                          ->count(),
             'total_categories' => Category::count(),
             'active_categories'=> Category::where('is_active', true)->count(),
+            'pending_orders'   => \App\Models\Order::where('status', \App\Models\Order::STATUS_PENDING_PAYMENT)->count(),
+            'awaiting_payment' => \App\Models\Order::whereIn('status', [\App\Models\Order::STATUS_PAYMENT_REVIEW, \App\Models\Order::STATUS_PAYMENT_REJECTED])->count(),
+            'processing_orders'=> \App\Models\Order::whereIn('status', [\App\Models\Order::STATUS_PROCESSING, \App\Models\Order::STATUS_CONFIRMED, \App\Models\Order::STATUS_PAYMENT_VERIFIED])->count(),
+            'total_orders'     => \App\Models\Order::count(),
         ];
 
         // Produk dengan stok menipis (maksimal 5 item untuk widget)

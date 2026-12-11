@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ isset($title) ? $title . ' — ' : '' }}Admin — {{ config('mamadika.name') }}</title>
+    <title>{{ isset($title) ? $title . ' — ' : '' }}Admin — {{ config('topleslokal.name') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,9 +21,9 @@
            class="fixed inset-y-0 left-0 z-50 w-64 bg-brown-900 text-cream-100 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 shadow-warm-lg">
         <div class="h-20 flex items-center justify-between px-6 border-b border-brown-800">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center font-serif font-bold text-lg">MD</div>
+                <div class="w-9 h-9 rounded-xl bg-cream-100 flex items-center justify-center overflow-hidden"><img src="{{ asset('images/logo-icon.png') }}" alt="Logo Toples Lokal" class="w-8 h-8 object-contain"></div>
                 <div>
-                    <span class="font-serif font-bold text-base text-cream-50 block leading-tight">{{ config('mamadika.name') }}</span>
+                    <span class="font-serif font-bold text-base text-cream-50 block leading-tight">{{ config('topleslokal.name') }}</span>
                     <span class="text-[10px] text-cream-200/60 uppercase tracking-wider block">Panel Admin</span>
                 </div>
             </a>
@@ -46,9 +47,15 @@
                 Produk
             </a>
 
-            <div class="pt-4 px-3 py-1 text-[10px] uppercase font-semibold text-cream-200/40 tracking-wider">Transaksi (Segera)</div>
-            <span class="flex justify-between px-3 py-2 text-cream-200/40"><span>Pesanan</span><span class="text-[9px] bg-brown-800 px-1 rounded">T4</span></span>
-            <span class="flex justify-between px-3 py-2 text-cream-200/40"><span>Pembayaran</span><span class="text-[9px] bg-brown-800 px-1 rounded">T4</span></span>
+            <div class="pt-4 px-3 py-1 text-[10px] uppercase font-semibold text-cream-200/40 tracking-wider">Transaksi</div>
+            <a href="{{ route('admin.orders.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.orders.*') ? 'bg-terracotta text-white' : 'text-cream-200/80 hover:bg-brown-800 hover:text-white' }}">
+                Kelola Pesanan
+            </a>
+            <a href="{{ route('admin.delivery-settings.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.delivery-settings.*') ? 'bg-terracotta text-white' : 'text-cream-200/80 hover:bg-brown-800 hover:text-white' }}">
+                Pengiriman & Lokasi Toko
+            </a>
             <span class="flex justify-between px-3 py-2 text-cream-200/40"><span>Laporan</span><span class="text-[9px] bg-brown-800 px-1 rounded">T7</span></span>
         </nav>
 

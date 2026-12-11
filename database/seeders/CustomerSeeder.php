@@ -15,7 +15,7 @@ class CustomerSeeder extends Seeder
     public function run(): void
     {
         $customer = User::firstOrCreate(
-            ['email' => 'pembeli@mamadika.test'],
+            ['email' => 'pembeli@topleslokal.test'],
             [
                 'name'              => 'Budi Santoso (Dummy)',
                 'password'          => Hash::make('pembeli123dummy'),
@@ -30,6 +30,6 @@ class CustomerSeeder extends Seeder
             $customer->forceFill(['role' => User::ROLE_CUSTOMER])->save();
         }
 
-        $this->command->info('Customer seeded: pembeli@mamadika.test');
+        $this->command->info('Customer seeded: pembeli@topleslokal.test');
     }
 }

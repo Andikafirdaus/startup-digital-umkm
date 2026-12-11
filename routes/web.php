@@ -1,16 +1,21 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DeliverySettingsController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes — Mama Dika
+| Web Routes — Toples Lokal
 |--------------------------------------------------------------------------
 */
 
@@ -35,6 +40,23 @@ Route::get('/dashboard', function () {
 // =========================================================================
 
 Route::middleware('auth')->group(function () {
+    // Keranjang Belanja (Fitur 1)
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
+    Route::patch('/cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.destroy');
+
+    // Checkout (Fitur 2)
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+    // Riwayat & Status Pesanan (Fitur 4)
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('orders.upload-proof');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+
+    // Profil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -61,6 +83,32 @@ Route::prefix('admin')
         Route::patch('/products/{product}/toggle-status', [AdminProductController::class, 'toggleStatus'])
             ->name('products.toggle-status');
         Route::resource('products', AdminProductController::class)->except(['show', 'destroy']);
+
+    // Kelola Pesanan & Verifikasi Pembayaran (Fitur 5)
+    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/payment', [AdminOrderController::class, 'updatePayment'])->name('orders.payment');
+    Route::post('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+
+    // Pengaturan Pengiriman: lokasi toko & zona ongkir
+    Route::get('/delivery-settings', [DeliverySettingsController::class, 'index'])->name('delivery-settings.index');
+    Route::patch('/delivery-settings/store', [DeliverySettingsController::class, 'updateStore'])->name('delivery-settings.store');
+    Route::post('/delivery-settings/zones', [DeliverySettingsController::class, 'storeZone'])->name('delivery-settings.zones.store');
+    Route::patch('/delivery-settings/zones/{zone}', [DeliverySettingsController::class, 'updateZone'])->name('delivery-settings.zones.update');
+    Route::delete('/delivery-settings/zones/{zone}', [DeliverySettingsController::class, 'destroyZone'])->name('delivery-settings.zones.destroy');
+    Route::post('/delivery-settings/reverse-geocode', [DeliverySettingsController::class, 'reverseGeocodeStore'])->name('delivery-settings.reverse-geocode');
+    Route::post('/delivery-settings/search-address', [DeliverySettingsController::class, 'searchStoreAddress'])->name('delivery-settings.search-address');
+    });
+
+Route::prefix('api')
+    ->middleware(['auth'])
+    ->group(function () {
+        Route::get('/delivery/location', \App\Http\Controllers\Api\DeliveryLocationController::class . '@index')
+            ->name('api.delivery.location');
+        Route::post('/delivery/location', \App\Http\Controllers\Api\DeliveryLocationController::class . '@locate')
+            ->name('api.delivery.locate');
+        Route::post('/delivery/distance', \App\Http\Controllers\Api\DeliveryLocationController::class . '@distance')
+            ->name('api.delivery.distance');
     });
 
 // Rute autentikasi Laravel Breeze

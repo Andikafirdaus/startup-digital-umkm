@@ -9,7 +9,7 @@ use Illuminate\View\View;
 class HomeController extends Controller
 {
     /**
-     * Halaman beranda publik Mama Dika.
+     * Halaman beranda publik Toples Lokal.
      * Menampilkan hero, produk rekomendasi, best seller, informasi layanan, dan tentang kami.
      * Hanya menampilkan produk aktif yang memiliki kategori aktif.
      */

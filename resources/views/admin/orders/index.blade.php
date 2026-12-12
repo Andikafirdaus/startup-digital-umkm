@@ -11,7 +11,7 @@
             $tabs = [
                 'all'                   => ['label' => 'Semua', 'count' => $counts['all']],
                 'pending_payment'       => ['label' => 'Menunggu Bayar', 'count' => $counts['pending_payment']],
-                'awaiting_verification' => ['label' => 'Verifikasi Pembayaran', 'count' => $counts['awaiting_verification']],
+                'awaiting_verification' => ['label' => 'Perlu tindakan', 'count' => $counts['awaiting_verification']],
                 'processing'            => ['label' => 'Diproses', 'count' => $counts['processing']],
                 'shipped'               => ['label' => 'Dikirim / Siap', 'count' => $counts['shipped']],
                 'finished'              => ['label' => 'Selesai / Batal', 'count' => $counts['finished']],

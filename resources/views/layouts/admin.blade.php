@@ -52,6 +52,7 @@
                class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.orders.*') ? 'bg-terracotta text-white' : 'text-cream-200/80 hover:bg-brown-800 hover:text-white' }}">
                 Kelola Pesanan
             </a>
+            <a href="{{ route('admin.refunds.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.refunds.*') ? 'bg-terracotta text-white' : 'text-cream-200/80 hover:bg-brown-800 hover:text-white' }}">Pengembalian Dana</a>
             <a href="{{ route('admin.delivery-settings.index') }}"
                class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.delivery-settings.*') ? 'bg-terracotta text-white' : 'text-cream-200/80 hover:bg-brown-800 hover:text-white' }}">
                 Pengiriman & Lokasi Toko

@@ -98,7 +98,7 @@
                     @if ($order->payment?->proof_file)
                         <div class="p-3 rounded-xl bg-cream-50 border border-cream-200 mb-3 text-xs">
                             <p class="font-semibold text-brown-800">Bukti Pembayaran Terunggah</p>
-                            <a href="{{ asset('storage/' . $order->payment->proof_file) }}" target="_blank"
+                            <a href="{{ route('admin.orders.proof', $order) }}" target="_blank"
                                class="inline-block mt-1 text-terracotta font-semibold hover:underline">
                                 Buka file bukti ({{ $order->payment->proof_original_name }})
                             </a>
@@ -120,6 +120,24 @@
                     @endif
                 @endif
             </div>
+
+            @if ($order->status === \App\Models\Order::STATUS_AWAITING_CONFIRMATION)
+                <div class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm space-y-4">
+                    <h3 class="font-serif font-bold text-base text-brown-900">Konfirmasi pesanan bayar di tempat</h3>
+                    <p class="text-xs text-brown-600">Batas konfirmasi: {{ $order->payment_deadline?->format('d M Y, H:i') }}</p>
+                    <form method="POST" action="{{ route('admin.orders.cod-confirmation', $order) }}">
+                        @csrf
+                        <button name="decision" value="confirm" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark">Konfirmasi pesanan</button>
+                    </form>
+                    <form method="POST" action="{{ route('admin.orders.cod-confirmation', $order) }}" class="space-y-3">
+                        @csrf
+                        <label for="cod-reason" class="block text-xs font-semibold text-brown-700">Alasan penolakan (wajib, 5–300 karakter)</label>
+                        <textarea id="cod-reason" name="cancellation_reason" required minlength="5" maxlength="300" class="w-full px-3 py-2 rounded-xl border-cream-300 text-xs">{{ old('cancellation_reason') }}</textarea>
+                        @error('cancellation_reason') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                        <button name="decision" value="reject" class="w-full py-2.5 rounded-xl text-xs font-semibold border border-red-200 text-red-600 hover:bg-red-50">Tolak pesanan</button>
+                    </form>
+                </div>
+            @endif
 
             {{-- Form Aksi Admin --}}
             @if ($order->status === \App\Models\Order::STATUS_PAYMENT_REVIEW || $order->status === \App\Models\Order::STATUS_PAYMENT_REJECTED)
@@ -182,21 +200,41 @@
             @endif
 
             @if ($order->status === \App\Models\Order::STATUS_CANCELLATION_REQUESTED)
-                <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
-                    @csrf
-                    <h3 class="font-serif font-bold text-base text-brown-900 mb-3">Pengajuan Batal Pembeli</h3>
-                    <p class="text-xs text-brown-500 mb-4">{{ $order->cancellation_reason }}</p>
-                    <div class="flex gap-3">
-                        <button type="submit" name="new_status" value="completed"
-                                class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors">
+                <div class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm space-y-4">
+                    <div>
+                        <h3 class="font-serif font-bold text-base text-brown-900 mb-3">Pengajuan Batal Pembeli</h3>
+                        <p class="text-xs text-brown-500 mb-1">Alasan: {{ $order->cancellation_reason }}</p>
+                        <p class="text-xs text-brown-400">Status sebelumnya: {{ \App\Services\OrderService::statusLabel($order->status_before_cancellation) }}</p>
+                    </div>
+
+                    <form method="POST" action="{{ route('admin.orders.cancellation', $order) }}" class="space-y-3">
+                        @csrf
+                        <input type="hidden" name="decision" value="approve">
+                        <div>
+                            <label class="block text-xs font-semibold text-brown-700 mb-1">Catatan Admin (opsional)</label>
+                            <input type="text" name="admin_note" maxlength="300" placeholder="Contoh: Pembatalan disetujui karena ..."
+                                   class="w-full px-3 py-2 rounded-xl border-cream-300 text-xs focus:border-terracotta">
+                        </div>
+                        <button type="submit"
+                                class="w-full py-2.5 rounded-xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors">
                             Setujui Pembatalan
                         </button>
-                        <button type="submit" name="new_status" value="processing"
-                                class="flex-1 py-2.5 rounded-xl text-xs font-semibold border border-brown-300 text-brown-700 hover:bg-cream-50 transition-colors">
+                    </form>
+
+                    <form method="POST" action="{{ route('admin.orders.cancellation', $order) }}" class="space-y-3">
+                        @csrf
+                        <input type="hidden" name="decision" value="reject">
+                        <div>
+                            <label class="block text-xs font-semibold text-brown-700 mb-1">Catatan Admin (opsional)</label>
+                            <input type="text" name="admin_note" maxlength="300" placeholder="Contoh: Pesanan sudah diproses, tidak bisa dibatalkan"
+                                   class="w-full px-3 py-2 rounded-xl border-cream-300 text-xs focus:border-terracotta">
+                        </div>
+                        <button type="submit"
+                                class="w-full py-2.5 rounded-xl text-xs font-semibold border border-brown-300 text-brown-700 hover:bg-cream-50 transition-colors">
                             Tolak &amp; Lanjutkan Proses
                         </button>
-                    </div>
-                </form>
+                    </form>
+                </div>
             @endif
         </div>
     </div>
@@ -210,7 +248,7 @@
                     <span class="w-2 h-2 rounded-full bg-terracotta mt-1.5 shrink-0"></span>
                     <div class="flex-grow">
                         <div class="flex flex-wrap justify-between items-start gap-2">
-                            <span class="font-semibold text-brown-900">{{ \App\Services\OrderService::statusLabel($history->to_status) }}</span>
+                            <span class="font-semibold text-brown-900">{{ \App\Services\OrderService::statusLabel($history->status) }}</span>
                             <span class="text-brown-400">{{ $history->created_at->format('d M Y, H:i') }}</span>
                         </div>
                         @if ($history->note)

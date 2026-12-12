@@ -11,13 +11,21 @@ class Payment extends Model
     // Konstanta Status Pembayaran
     // -------------------------------------------------------------------------
 
-    const STATUS_PENDING              = 'pending';
+    const STATUS_PENDING = 'pending';
+
     const STATUS_WAITING_VERIFICATION = 'waiting_verification';
-    const STATUS_VERIFIED             = 'verified';
-    const STATUS_REJECTED             = 'rejected';
-    const STATUS_EXPIRED              = 'expired';
-    const STATUS_COD_PENDING          = 'cod_pending';
-    const STATUS_COD_RECEIVED         = 'cod_received';
+
+    const STATUS_VERIFIED = 'verified';
+
+    const STATUS_REJECTED = 'rejected';
+
+    const STATUS_EXPIRED = 'expired';
+
+    const STATUS_COD_PENDING = 'cod_pending';
+
+    const STATUS_COD_RECEIVED = 'cod_received';
+
+    const STATUS_CANCELLED = 'cancelled';
 
     // -------------------------------------------------------------------------
     // Mass Assignment
@@ -43,9 +51,9 @@ class Payment extends Model
     // -------------------------------------------------------------------------
 
     protected $casts = [
-        'amount'      => 'integer',
-        'proof_size'  => 'integer',
-        'paid_at'     => 'datetime',
+        'amount' => 'integer',
+        'proof_size' => 'integer',
+        'paid_at' => 'datetime',
         'verified_at' => 'datetime',
     ];
 
@@ -67,6 +75,24 @@ class Payment extends Model
     public function isWaitingVerification(): bool
     {
         return $this->status === self::STATUS_WAITING_VERIFICATION;
+    }
+
+    /**
+     * Label status pembayaran dalam Bahasa Indonesia.
+     */
+    public static function statusLabel(string $status): string
+    {
+        return match ($status) {
+            self::STATUS_PENDING => 'Menunggu',
+            self::STATUS_WAITING_VERIFICATION => 'Menunggu Verifikasi',
+            self::STATUS_VERIFIED => 'Terverifikasi',
+            self::STATUS_REJECTED => 'Ditolak',
+            self::STATUS_EXPIRED => 'Kedaluwarsa',
+            self::STATUS_COD_PENDING => 'COD Menunggu',
+            self::STATUS_COD_RECEIVED => 'COD Diterima',
+            self::STATUS_CANCELLED => 'Dibatalkan',
+            default => ucfirst(str_replace('_', ' ', $status)),
+        };
     }
 
     // -------------------------------------------------------------------------

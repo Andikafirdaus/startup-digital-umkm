@@ -70,6 +70,8 @@
                     </dl>
                 </section>
 
+                @include('orders.partials.refunds')
+
                 {{-- Riwayat Status --}}
                 <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
                     <h2 class="font-serif font-bold text-lg text-brown-900 mb-4">Riwayat Status</h2>
@@ -79,7 +81,7 @@
                                 <span class="w-2 h-2 rounded-full bg-terracotta mt-1.5 shrink-0"></span>
                                 <div>
                                     <div class="font-semibold text-brown-900">
-                                        {{ \App\Services\OrderService::statusLabel($history->to_status) }}
+                                        {{ \App\Services\OrderService::statusLabel($history->status) }}
                                         <span class="font-normal text-brown-400 ml-1">{{ $history->created_at->format('d M Y, H:i') }}</span>
                                     </div>
                                     @if ($history->note)
@@ -116,7 +118,7 @@
                         @if ($order->payment?->proof_file)
                             <div class="mb-4">
                                 <p class="text-xs font-semibold text-brown-700 mb-1.5">Bukti Terunggah:</p>
-                                <a href="{{ asset('storage/' . $order->payment->proof_file) }}" target="_blank"
+                                <a href="{{ route('orders.proof', $order) }}" target="_blank"
                                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta hover:underline">
                                     Lihat Bukti Pembayaran ({{ $order->payment->proof_original_name }})
                                 </a>
@@ -141,19 +143,41 @@
                             </form>
                         @endif
                     @else
+                        @if ($order->status === \App\Models\Order::STATUS_AWAITING_CONFIRMATION)
+                            <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 p-3 rounded-xl mb-3">Pesanan Anda menunggu konfirmasi admin. Batas konfirmasi: {{ $order->payment_deadline?->format('d M Y, H:i') }}. Jika belum dikonfirmasi sampai batas waktu, pesanan dibatalkan otomatis.</p>
+                        @endif
                         <p class="text-xs text-sage-700 bg-sage-50 border border-sage-200 p-3 rounded-xl">
                             Siapkan uang tunai sebesar <strong>Rp{{ number_format($order->getTotal(), 0, ',', '.') }}</strong> saat pesanan tiba / diambil.
                         </p>
                     @endif
                 </section>
 
-                @if (in_array($order->status, [\App\Models\Order::STATUS_PENDING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED, \App\Models\Order::STATUS_PAYMENT_REVIEW]))
+                @if (in_array($order->status, [\App\Models\Order::STATUS_AWAITING_CONFIRMATION, \App\Models\Order::STATUS_PENDING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED, \App\Models\Order::STATUS_PAYMENT_REVIEW]))
                     <form method="POST" action="{{ route('orders.cancel', $order) }}"
                           onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?');">
                         @csrf
                         <button type="submit"
                                 class="w-full py-3 px-4 rounded-2xl text-xs font-semibold border border-red-200 text-red-600 hover:bg-red-50 transition-colors">
                             Batalkan Pesanan
+                        </button>
+                    </form>
+                @endif
+
+                @if (in_array($order->status, [\App\Models\Order::STATUS_CONFIRMED, \App\Models\Order::STATUS_PROCESSING, \App\Models\Order::STATUS_READY_FOR_PICKUP, \App\Models\Order::STATUS_READY_FOR_DELIVERY]))
+                    <form method="POST" action="{{ route('orders.request-cancellation', $order) }}" class="space-y-3">
+                        @csrf
+                        <div>
+                            <label for="cancellation_reason" class="block text-xs font-semibold text-brown-700 mb-1">
+                                Alasan Pembatalan (wajib, min 5 karakter)
+                            </label>
+                            <textarea id="cancellation_reason" name="cancellation_reason" rows="3" maxlength="300"
+                                      class="w-full py-2 px-3 rounded-xl border-cream-300 text-xs focus:border-terracotta"
+                                      placeholder="Tulis alasan pembatalan Anda...">{{ old('cancellation_reason') }}</textarea>
+                            @error('cancellation_reason') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <button type="submit"
+                                class="w-full py-3 px-4 rounded-2xl text-xs font-semibold border border-red-200 text-red-600 hover:bg-red-50 transition-colors">
+                            Ajukan Pembatalan
                         </button>
                     </form>
                 @endif

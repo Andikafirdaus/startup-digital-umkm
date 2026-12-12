@@ -7,14 +7,16 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
+use App\Models\Product;
 use App\Models\ShippingZone;
 use App\Services\DeliveryLocationService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
@@ -37,10 +39,10 @@ class CheckoutController extends Controller
             ->get();
 
         return view('checkout.index', [
-            'cart'  => $cart,
+            'cart' => $cart,
             'items' => $cart->items,
             'zones' => $zones,
-            'user'  => $request->user(),
+            'user' => $request->user(),
         ]);
     }
 
@@ -55,11 +57,13 @@ class CheckoutController extends Controller
             'delivery_latitude' => ['required_if:delivery_method,delivery', 'nullable', 'numeric', 'between:-90,90'],
             'delivery_longitude' => ['required_if:delivery_method,delivery', 'nullable', 'numeric', 'between:-180,180'],
             'recipient_name' => ['required', 'string', 'max:120'],
-            'recipient_phone' => ['required', 'string', 'max:30'],
+            // C4: format nomor telepon Indonesia (08 / 62 / +62, 9–15 digit)
+            'recipient_phone' => ['required', 'string', 'max:30', 'regex:/\A(?:08|\+?62)[0-9]{7,13}\z/'],
             'payment_method' => ['required', 'in:transfer,cod'],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'delivery_address.required_if' => 'Alamat pengiriman wajib diisi untuk metode Delivery.',
+            'recipient_phone.regex' => 'Format nomor telepon tidak valid. Gunakan 08xx, 62xx, atau +62xx (9–15 digit).',
         ]);
 
         $distance = null;
@@ -80,7 +84,7 @@ class CheckoutController extends Controller
                 ->get()
                 ->first(fn (ShippingZone $candidate) => $candidate->isApplicable($distance));
             if (! $zone) {
-                return back()->withInput()->with('error', 'Lokasi berada di luar area layanan. Jarak yang terdeteksi: ' . $distance . ' km.');
+                return back()->withInput()->with('error', 'Lokasi berada di luar area layanan. Jarak yang terdeteksi: '.$distance.' km.');
             }
             $zoneId = $zone->id;
             $shippingCost = $zone->shipping_cost;
@@ -96,86 +100,123 @@ class CheckoutController extends Controller
                 ->with('error', 'Keranjang belanja kosong.');
         }
 
-        try {
-            $order = DB::transaction(function () use ($user, $cart, $request, $zone, $distance, $shippingCost, $validated) {
-                $subtotal = 0;
+        $maxAttempts = 5; // C3: retry tabrakan nomor pesanan
+        $order = null;
 
-                foreach ($cart->items as $item) {
-                    $product = $item->product;
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+            try {
+                $order = DB::transaction(function () use ($user, $cart, $request, $zone, $distance, $shippingCost, $validated) {
+                    $subtotal = 0;
+                    $products = [];
 
-                    if (! $product || ! $product->is_active) {
-                        throw new \RuntimeException('Salah satu produk di keranjang sudah tidak tersedia.');
+                    // C1: kumpulkan id produk unik, urut naik agar tidak deadlock
+                    $productIds = $cart->items
+                        ->map(fn ($item) => $item->product_id)
+                        ->unique()
+                        ->sort()
+                        ->values()
+                        ->all();
+
+                    // Kunci setiap produk (lockForUpdate), urut id naik
+                    foreach ($productIds as $productId) {
+                        $product = Product::whereKey($productId)->lockForUpdate()->first();
+                        $products[$productId] = $product;
                     }
 
-                    if (! $product->hasStock($item->quantity)) {
-                        throw new \RuntimeException("Stok {$product->name} tidak mencukupi.");
+                    // Cek is_active dan stok pada baris yang sudah dikunci
+                    foreach ($cart->items as $item) {
+                        $product = $products[$item->product_id];
+
+                        if (! $product || ! $product->is_active) {
+                            throw new \RuntimeException('Salah satu produk di keranjang sudah tidak tersedia.');
+                        }
+
+                        if (! $product->hasStock($item->quantity)) {
+                            throw new \RuntimeException("Stok {$product->name} tidak mencukupi.");
+                        }
                     }
 
-                    if ($product->isStock()) {
-                        $product->decrement('stock', $item->quantity);
+                    // Kurangi stok dan hitung subtotal (hanya untuk produk stock)
+                    foreach ($cart->items as $item) {
+                        $product = $products[$item->product_id];
+
+                        if ($product->isStock()) {
+                            $product->decrement('stock', $item->quantity);
+                        }
+
+                        $subtotal += $product->price * $item->quantity;
                     }
 
-                    $subtotal += $product->price * $item->quantity;
-                }
+                    $isCod = $request->payment_method === Order::PAYMENT_METHOD_COD;
+                    $initialStatus = $isCod ? Order::STATUS_AWAITING_CONFIRMATION : Order::STATUS_PENDING_PAYMENT;
 
-                $isCod = $request->payment_method === Order::PAYMENT_METHOD_COD;
-                $initialStatus = $isCod ? Order::STATUS_PROCESSING : Order::STATUS_PENDING_PAYMENT;
-
-                $order = Order::create([
-                    'user_id' => $user->id,
-                    'order_number' => 'TL-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
-                    'subtotal' => $subtotal,
-                    'delivery_method' => $request->delivery_method,
-                    'shipping_zone_id' => $zone?->id,
-                    'distance' => $distance,
-                    'delivery_latitude' => $request->delivery_method === Order::DELIVERY_METHOD_DELIVERY ? $request->delivery_latitude : null,
-                    'delivery_longitude' => $request->delivery_method === Order::DELIVERY_METHOD_DELIVERY ? $request->delivery_longitude : null,
-                    'shipping_cost' => $shippingCost,
-                    'recipient_name' => $request->recipient_name,
-                    'recipient_phone' => $request->recipient_phone,
-                    'delivery_address' => $request->delivery_method === Order::DELIVERY_METHOD_DELIVERY
-                        ? $request->delivery_address
-                        : 'Ambil di tempat (' . config('topleslokal.address') . ')',
-                    'payment_method' => $validated['payment_method'],
-                    'payment_deadline' => $isCod ? null : now()->addHours(24),
-                    'status' => $initialStatus,
-                    'notes' => $request->notes,
-                    'confirmed_at' => $isCod ? now() : null,
-                ]);
-
-                foreach ($cart->items as $item) {
-                    OrderItem::create([
-                        'order_id'     => $order->id,
-                        'product_id'   => $item->product_id,
-                        'product_name' => $item->product->name,
-                        'price'        => $item->product->price,
-                        'quantity'     => $item->quantity,
-                        'subtotal'     => $item->product->price * $item->quantity,
+                    $order = Order::create([
+                        'user_id' => $user->id,
+                        'order_number' => 'TL-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)),
+                        'subtotal' => $subtotal,
+                        'delivery_method' => $request->delivery_method,
+                        'shipping_zone_id' => $zone?->id,
+                        'distance' => $distance,
+                        'delivery_latitude' => $request->delivery_method === Order::DELIVERY_METHOD_DELIVERY ? $request->delivery_latitude : null,
+                        'delivery_longitude' => $request->delivery_method === Order::DELIVERY_METHOD_DELIVERY ? $request->delivery_longitude : null,
+                        'shipping_cost' => $shippingCost,
+                        'recipient_name' => $request->recipient_name,
+                        'recipient_phone' => $request->recipient_phone,
+                        'delivery_address' => $request->delivery_method === Order::DELIVERY_METHOD_DELIVERY
+                            ? $request->delivery_address
+                            : 'Ambil di tempat ('.config('topleslokal.address').')',
+                        'payment_method' => $validated['payment_method'],
+                        'payment_deadline' => now()->addHours($isCod ? (int) config('topleslokal.cod_confirmation_hours', 24) : 24),
+                        'status' => $initialStatus,
+                        'notes' => $request->notes,
+                        'confirmed_at' => null,
                     ]);
+
+                    foreach ($cart->items as $item) {
+                        $product = $products[$item->product_id];
+                        OrderItem::create([
+                            'order_id' => $order->id,
+                            'product_id' => $item->product_id,
+                            'product_name' => $product->name,
+                            'price' => $product->price,
+                            'quantity' => $item->quantity,
+                            'subtotal' => $product->price * $item->quantity,
+                        ]);
+                    }
+
+                    Payment::create([
+                        'order_id' => $order->id,
+                        'payment_method' => $validated['payment_method'],
+                        'amount' => $subtotal + $shippingCost,
+                        'status' => $isCod ? Payment::STATUS_COD_PENDING : Payment::STATUS_PENDING,
+                    ]);
+
+                    OrderStatusHistory::create([
+                        'order_id' => $order->id,
+                        'status' => $initialStatus,
+                        'note' => $isCod
+                            ? 'Pesanan bayar di tempat dibuat, menunggu konfirmasi admin.'
+                            : 'Pesanan dibuat, menunggu pembayaran dalam 24 jam.',
+                        'changed_by' => $user->id,
+                    ]);
+
+                    $cart->items()->delete();
+
+                    return $order;
+                });
+
+                break; // berhasil, keluar dari loop
+            } catch (\RuntimeException $e) {
+                // Bisnis error (stok habis, produk nonaktif) — langsung hentikan
+                return redirect()->route('cart.index')->with('error', $e->getMessage());
+            } catch (UniqueConstraintViolationException $e) {
+                // C3: tabrakan nomor pesanan, retry sampai 5 kali
+                if ($attempt === $maxAttempts) {
+                    return redirect()->route('cart.index')->with('error', 'Terjadi kesalahan membuat nomor pesanan. Silakan coba lagi.');
                 }
 
-                Payment::create([
-                    'order_id'       => $order->id,
-                    'payment_method' => $validated['payment_method'],
-                    'amount'         => $subtotal + $shippingCost,
-                    'status'         => $isCod ? Payment::STATUS_COD_PENDING : Payment::STATUS_PENDING,
-                ]);
-
-                OrderStatusHistory::create([
-                    'order_id'   => $order->id,
-                    'status'     => $initialStatus,
-                    'note'       => $isCod
-                        ? 'Pesanan COD dibuat dan langsung diproses.'
-                        : 'Pesanan dibuat, menunggu pembayaran dalam 24 jam.',
-                    'changed_by' => $user->id,
-                ]);
-
-                $cart->items()->delete();
-
-                return $order;
-            });
-        } catch (\RuntimeException $e) {
-            return redirect()->route('cart.index')->with('error', $e->getMessage());
+                continue;
+            }
         }
 
         return redirect()->route('orders.show', $order)

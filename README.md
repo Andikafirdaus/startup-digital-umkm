@@ -53,6 +53,40 @@ In order to ensure that the Laravel community is welcoming to all, please review
 
 If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
+## Persyaratan Sistem
+
+**PHP 8.4 atau lebih baru** (composer.json mensyaratkan `^8.4`).
+
+## Menjalankan Scheduler
+
+Aplikasi ini memiliki scheduler untuk pembatalan otomatis pesanan transfer yang melewati batas pembayaran 24 jam.
+
+### Lokal (Laragon)
+
+Jalankan scheduler secara terus-menerus dengan:
+
+```bash
+php artisan schedule:work
+```
+
+Command akan mengeksekusi `orders:expire-overdue` setiap 5 menit.
+
+### Produksi / Windows
+
+Daftarkan Task Scheduler Windows untuk menjalankan `php artisan schedule:run` setiap menit:
+
+```
+Task Scheduler → Create Task
+  Name: toples-lokal-schedule
+  Trigger: Secara berulang, setiap 1 menit
+  Action: Start a program
+    Program/script: php
+    Arguments: artisan schedule:run
+    Start in: C:\laragon\www\toples-lokal
+```
+
+> Catatan: `schedule:work` (lokal) menjalankan semua command terjadwal secara langsung, sedangkan `schedule:run` (produksi) mengeksekusi command yang dijadwalkan pada menit berjalan.
+
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

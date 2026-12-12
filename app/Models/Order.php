@@ -13,26 +13,80 @@ class Order extends Model
     // Konstanta Status Pesanan
     // -------------------------------------------------------------------------
 
-    const STATUS_PENDING_PAYMENT        = 'pending_payment';
-    const STATUS_PAYMENT_REVIEW         = 'payment_review';
-    const STATUS_PAYMENT_VERIFIED       = 'payment_verified';
-    const STATUS_CONFIRMED              = 'confirmed';
-    const STATUS_PROCESSING             = 'processing';
-    const STATUS_READY_FOR_PICKUP       = 'ready_for_pickup';
-    const STATUS_READY_FOR_DELIVERY     = 'ready_for_delivery';
-    const STATUS_COMPLETED              = 'completed';
+    const STATUS_AWAITING_CONFIRMATION = 'awaiting_confirmation';
+
+    const STATUS_PENDING_PAYMENT = 'pending_payment';
+
+    const STATUS_PAYMENT_REVIEW = 'payment_review';
+
+    const STATUS_PAYMENT_VERIFIED = 'payment_verified';
+
+    const STATUS_CONFIRMED = 'confirmed';
+
+    const STATUS_PROCESSING = 'processing';
+
+    const STATUS_READY_FOR_PICKUP = 'ready_for_pickup';
+
+    const STATUS_READY_FOR_DELIVERY = 'ready_for_delivery';
+
+    const STATUS_COMPLETED = 'completed';
+
     const STATUS_CANCELLATION_REQUESTED = 'cancellation_requested';
-    const STATUS_CANCELLED              = 'cancelled';
-    const STATUS_PAYMENT_REJECTED       = 'payment_rejected';
-    const STATUS_EXPIRED                = 'expired';
+
+    const STATUS_CANCELLED = 'cancelled';
+
+    const STATUS_PAYMENT_REJECTED = 'payment_rejected';
+
+    const STATUS_EXPIRED = 'expired';
+
+    /**
+     * Aturan perpindahan status yang diizinkan.
+     * Kunci: status dari, Nilai: array status ke mana yang diizinkan.
+     * Status terminal (completed, cancelled, expired) tidak punya transisi keluar.
+     */
+    const TRANSITIONS = [
+        self::STATUS_AWAITING_CONFIRMATION => [self::STATUS_CONFIRMED, self::STATUS_CANCELLED, self::STATUS_EXPIRED],
+        self::STATUS_PENDING_PAYMENT => [self::STATUS_PAYMENT_REVIEW, self::STATUS_CANCELLED, self::STATUS_EXPIRED],
+        self::STATUS_PAYMENT_REVIEW => [self::STATUS_CONFIRMED, self::STATUS_PAYMENT_REJECTED, self::STATUS_CANCELLED],
+        self::STATUS_PAYMENT_REJECTED => [self::STATUS_PAYMENT_REVIEW, self::STATUS_CANCELLED, self::STATUS_EXPIRED],
+        self::STATUS_PAYMENT_VERIFIED => [self::STATUS_CONFIRMED, self::STATUS_PROCESSING],
+        self::STATUS_CONFIRMED => [self::STATUS_PROCESSING, self::STATUS_CANCELLATION_REQUESTED],
+        self::STATUS_PROCESSING => [self::STATUS_READY_FOR_PICKUP, self::STATUS_READY_FOR_DELIVERY, self::STATUS_CANCELLATION_REQUESTED],
+        self::STATUS_READY_FOR_PICKUP => [self::STATUS_COMPLETED, self::STATUS_CANCELLATION_REQUESTED],
+        self::STATUS_READY_FOR_DELIVERY => [self::STATUS_COMPLETED, self::STATUS_CANCELLATION_REQUESTED],
+        self::STATUS_CANCELLATION_REQUESTED => [
+            self::STATUS_CANCELLED,
+            // Kembali ke status sebelumnya saat admin menolak pengajuan batal
+            self::STATUS_CONFIRMED,
+            self::STATUS_PROCESSING,
+            self::STATUS_READY_FOR_PICKUP,
+            self::STATUS_READY_FOR_DELIVERY,
+        ],
+        // Status terminal: tidak ada transisi keluar
+        self::STATUS_COMPLETED => [],
+        self::STATUS_CANCELLED => [],
+        self::STATUS_EXPIRED => [],
+    ];
+
+    /**
+     * Cek apakah perpindahan dari status saat ini ke $to diizinkan.
+     */
+    public function canTransitionTo(string $to): bool
+    {
+        $allowed = self::TRANSITIONS[$this->status] ?? [];
+
+        return in_array($to, $allowed, true);
+    }
 
     // Konstanta Metode Pengambilan
     const DELIVERY_METHOD_DELIVERY = 'delivery';
-    const DELIVERY_METHOD_PICKUP   = 'pickup';
+
+    const DELIVERY_METHOD_PICKUP = 'pickup';
 
     // Konstanta Metode Pembayaran
     const PAYMENT_METHOD_TRANSFER = 'transfer';
-    const PAYMENT_METHOD_COD      = 'cod';
+
+    const PAYMENT_METHOD_COD = 'cod';
 
     // -------------------------------------------------------------------------
     // Mass Assignment
@@ -54,6 +108,7 @@ class Order extends Model
         'payment_method',
         'payment_deadline',
         'status',
+        'status_before_cancellation',
         'cancellation_reason',
         'admin_note',
         'notes',
@@ -67,13 +122,13 @@ class Order extends Model
     // -------------------------------------------------------------------------
 
     protected $casts = [
-        'subtotal'         => 'integer',
-        'distance'         => 'decimal:1',
-        'shipping_cost'    => 'integer',
+        'subtotal' => 'integer',
+        'distance' => 'decimal:1',
+        'shipping_cost' => 'integer',
         'payment_deadline' => 'datetime',
-        'confirmed_at'     => 'datetime',
-        'completed_at'     => 'datetime',
-        'cancelled_at'     => 'datetime',
+        'confirmed_at' => 'datetime',
+        'completed_at' => 'datetime',
+        'cancelled_at' => 'datetime',
     ];
 
     // -------------------------------------------------------------------------
@@ -168,6 +223,37 @@ class Order extends Model
     /**
      * Pesanan memiliki banyak riwayat perubahan status.
      */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class);
+    }
+
+    public function refundIneligibilityReason(): ?string
+    {
+        if (! $this->payment || ! in_array($this->payment->status, [Payment::STATUS_VERIFIED, Payment::STATUS_COD_RECEIVED], true)) {
+            return 'Pengembalian dana belum dapat diajukan karena pembayaran belum diterima atau diverifikasi.';
+        }
+        if ($this->refunds()->whereIn('status', [Refund::STATUS_REQUESTED, Refund::STATUS_APPROVED, Refund::STATUS_COMPLETED])->exists()) {
+            return 'Pesanan ini sudah memiliki pengajuan pengembalian dana. Silakan lihat statusnya.';
+        }
+        if ($this->status === self::STATUS_CANCELLED) {
+            return null;
+        }
+        if ($this->status !== self::STATUS_COMPLETED || ! $this->completed_at) {
+            return 'Pengembalian dana hanya dapat diajukan untuk pesanan yang dibatalkan atau sudah selesai.';
+        }
+        if (now()->greaterThan($this->completed_at->copy()->addDays((int) config('topleslokal.refund_window_days', 3)))) {
+            return 'Batas waktu pengajuan pengembalian dana sudah berakhir.';
+        }
+
+        return null;
+    }
+
+    public function canRequestRefund(): bool
+    {
+        return $this->refundIneligibilityReason() === null;
+    }
+
     public function statusHistories(): HasMany
     {
         return $this->hasMany(OrderStatusHistory::class);

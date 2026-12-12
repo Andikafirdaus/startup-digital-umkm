@@ -7,6 +7,8 @@
  * Jangan memasukkan data rahasia di sini.
  */
 return [
+    'cod_confirmation_hours' => 24,
+    'refund_window_days' => 3,
 
     /*
     |--------------------------------------------------------------------------
@@ -14,7 +16,7 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'name'    => env('TOPLESLOKAL_NAME', 'Toples Lokal'),
+    'name' => env('TOPLESLOKAL_NAME', 'Toples Lokal'),
     'tagline' => env('TOPLESLOKAL_TAGLINE', 'Kudapan Lokal, Pengalaman Digital'),
 
     /*
@@ -27,7 +29,7 @@ return [
     'whatsapp' => env('TOPLESLOKAL_WHATSAPP', '6280000000000'), // TBD
 
     // TBD: alamat usaha dan detail lokasi pickup belum ditentukan
-    'address'  => env('TOPLESLOKAL_ADDRESS', 'Kecamatan Pontang dan sekitarnya'), // TBD
+    'address' => env('TOPLESLOKAL_ADDRESS', 'Kecamatan Pontang dan sekitarnya'), // TBD
     'store_latitude' => env('TOPLESLOKAL_STORE_LATITUDE'), // Nilai dari panel admin mengoverride env.
     'store_longitude' => env('TOPLESLOKAL_STORE_LONGITUDE'),
     'store_settings_from_database' => env('TOPLESLOKAL_STORE_SETTINGS_FROM_DATABASE', true),
@@ -39,6 +41,6 @@ return [
     */
 
     'delivery_note' => 'Tersedia layanan antar (delivery) ke area tertentu.',
-    'pickup_note'   => 'Ambil langsung di tempat tanpa ongkir.',
+    'pickup_note' => 'Ambil langsung di tempat tanpa ongkir.',
 
 ];

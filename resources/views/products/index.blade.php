@@ -11,7 +11,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {{-- Filter & Pencarian --}}
         <form method="GET" action="{{ route('products.index') }}" class="bg-white rounded-2xl p-4 border border-cream-200 shadow-warm mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama kue..."
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama kue atau UMKM..."
                    class="rounded-xl border-gray-300 focus:border-terracotta focus:ring focus:ring-terracotta/20 text-xs">
 
             <select name="category" class="rounded-xl border-gray-300 focus:border-terracotta focus:ring focus:ring-terracotta/20 text-xs">

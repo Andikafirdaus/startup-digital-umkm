@@ -22,6 +22,34 @@ class DeliverySettingsController extends Controller
         ]);
     }
 
+    public function updateMarkup(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'markup_percent' => ['required', 'numeric', 'between:0,100', 'decimal:0,2'],
+        ], [
+            'markup_percent.required' => 'Persentase mark up wajib diisi.',
+            'markup_percent.numeric' => 'Persentase mark up harus berupa angka.',
+            'markup_percent.between' => 'Persentase mark up harus antara 0 sampai 100.',
+            'markup_percent.decimal' => 'Gunakan paling banyak dua angka di belakang koma.',
+        ]);
+
+        $count = \Illuminate\Support\Facades\DB::transaction(function () use ($data) {
+            $settings = \App\Models\StoreSetting::query()->firstOrCreate();
+            $settings->update(['markup_percent' => $data['markup_percent']]);
+            $count = 0;
+            \App\Models\Product::query()->orderBy('id')->chunkById(200, function ($products) use ($data, &$count) {
+                foreach ($products as $product) {
+                    $product->update(['price' => \App\Models\Product::sellingPrice($product->base_price, (float) $data['markup_percent'])]);
+                    $count++;
+                }
+            });
+
+            return $count;
+        });
+
+        return back()->with('success', "Harga jual {$count} produk diperbarui");
+    }
+
     public function updateStore(Request $request): RedirectResponse
     {
         $data = $request->validate([

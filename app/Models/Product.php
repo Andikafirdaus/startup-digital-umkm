@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
+    use \Illuminate\Database\Eloquent\Factories\HasFactory;
+
     // -------------------------------------------------------------------------
     // Konstanta Sales Type
     // -------------------------------------------------------------------------
@@ -21,6 +23,7 @@ class Product extends Model
 
     protected $fillable = [
         'category_id',
+        'umkm_id',
         'name',
         'slug',
         'description',
@@ -32,8 +35,7 @@ class Product extends Model
         'is_best_seller',
         'is_recommended',
         'is_active',
-        'umkm_name',
-        'umkm_origin',
+        'base_price',
     ];
 
     // -------------------------------------------------------------------------
@@ -42,6 +44,7 @@ class Product extends Model
 
     protected $casts = [
         'price'          => 'integer',
+        'base_price' => 'integer',
         'stock'          => 'integer',
         'is_best_seller' => 'boolean',
         'is_recommended' => 'boolean',
@@ -70,22 +73,20 @@ class Product extends Model
 
     /**
      * Teks asal UMKM untuk ditampilkan, misalnya "Dari Bu Tini - Lebak".
-     * Hanya bagian yang terisi yang ikut. Kembalikan null jika keduanya kosong.
+     * Hanya nama dan daerah dari relasi UMKM; null bila belum ada UMKM.
      */
     public function umkmDisplay(): ?string
     {
-        $parts = [];
-        if (! empty(trim((string) $this->umkm_name))) {
-            $parts[] = trim((string) $this->umkm_name);
-        }
-        if (! empty(trim((string) $this->umkm_origin))) {
-            $parts[] = trim((string) $this->umkm_origin);
-        }
-        if ($parts === []) {
-            return null;
-        }
+        return $this->umkm ? 'Dari '.$this->umkm->name.' - '.$this->umkm->region : null;
+    }
 
-        return 'Dari ' . implode(' - ', $parts);
+    public static function sellingPrice(int $basePrice, float $percent = 10): int
+    {
+        // Persen disimpan dengan dua angka desimal; hitung dalam bilangan bulat.
+        $basisPoints = (int) round(max(0, $percent) * 100);
+        $numerator = $basePrice * (10000 + $basisPoints);
+
+        return max($basePrice, intdiv($numerator + 4999999, 5000000) * 500);
     }
 
     /**
@@ -107,6 +108,18 @@ class Product extends Model
     /**
      * Produk termasuk dalam satu kategori.
      */
+    public function scopePurchasable(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->where('is_active', true)
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->whereHas('umkm', fn ($q) => $q->active());
+    }
+
+    public function umkm(): BelongsTo
+    {
+        return $this->belongsTo(Umkm::class);
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

@@ -7,9 +7,10 @@ use Illuminate\Support\Facades\Schema;
 
 class StoreSetting extends Model
 {
-    protected $fillable = ['address', 'latitude', 'longitude', 'whatsapp_number'];
+    protected $fillable = ['address', 'latitude', 'longitude', 'whatsapp_number', 'markup_percent'];
 
     protected $casts = [
+        'markup_percent' => 'decimal:2',
         'latitude' => 'float',
         'longitude' => 'float',
     ];
@@ -46,12 +47,20 @@ class StoreSetting extends Model
         return $digits;
     }
 
-    /**
-     * Nomor WhatsApp toko siap dipakai di tautan wa.me.
-     *
-     * Diambil dari pengaturan toko; jika kosong/invalid (atau tabel/baris
-     * pengaturan belum ada), dipakai config('topleslokal.whatsapp').
-     */
+    /** Persentase harga jual, aman sebelum pengaturan tersedia. */
+    public static function markupPercent(): float
+    {
+        try {
+            if (! Schema::hasTable('store_settings') || ! Schema::hasColumn('store_settings', 'markup_percent')) {
+                return 10;
+            }
+
+            return (float) (static::query()->value('markup_percent') ?? 10);
+        } catch (\Throwable) {
+            return 10;
+        }
+    }
+
     public static function whatsappNumber(): string
     {
         $fallback = (string) config('topleslokal.whatsapp', '6280000000000');

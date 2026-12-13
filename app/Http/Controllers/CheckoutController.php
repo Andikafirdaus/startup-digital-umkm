@@ -119,7 +119,7 @@ class CheckoutController extends Controller
 
                     // Kunci setiap produk (lockForUpdate), urut id naik
                     foreach ($productIds as $productId) {
-                        $product = Product::whereKey($productId)->lockForUpdate()->first();
+                        $product = Product::purchasable()->whereKey($productId)->lockForUpdate()->first();
                         $products[$productId] = $product;
                     }
 

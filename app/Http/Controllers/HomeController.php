@@ -16,9 +16,7 @@ class HomeController extends Controller
     public function index(): View
     {
         // Query dasar: produk aktif & kategori aktif
-        $baseQuery = fn () => Product::where('is_active', true)
-            ->whereHas('category', fn ($q) => $q->where('is_active', true))
-            ->with('category');
+        $baseQuery = fn () => Product::purchasable()->with(['category', 'umkm:id,name,region']);
 
         // Produk Rekomendasi
         $recommendedProducts = $baseQuery()

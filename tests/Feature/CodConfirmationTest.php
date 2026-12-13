@@ -15,12 +15,13 @@ use Tests\TestCase;
 class CodConfirmationTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\CreatesUmkm;
 
     private function checkout(): array
     {
         $buyer = User::factory()->create();
         $category = Category::create(['name' => 'Kue', 'is_active' => true]);
-        $product = Product::create(['category_id' => $category->id, 'name' => 'Kue uji', 'slug' => 'kue-uji', 'description' => 'Kue untuk pengujian', 'price' => 10000, 'sales_type' => 'stock', 'stock' => 5, 'is_active' => true]);
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id, 'category_id' => $category->id, 'name' => 'Kue uji', 'slug' => 'kue-uji', 'description' => 'Kue untuk pengujian', 'price' => 10000, 'sales_type' => 'stock', 'stock' => 5, 'is_active' => true]);
         $cart = Cart::create(['user_id' => $buyer->id]);
         CartItem::create(['cart_id' => $cart->id, 'product_id' => $product->id, 'quantity' => 2, 'price' => 10000]);
         $this->actingAs($buyer)->post(route('checkout.store'), ['delivery_method' => 'pickup', 'recipient_name' => 'Pembeli', 'recipient_phone' => '08123456789', 'payment_method' => 'cod'])->assertSessionHasNoErrors()->assertSessionHas('success');

@@ -22,6 +22,7 @@ use Tests\TestCase;
 class ToplesLokalFeatureTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\CreatesUmkm;
 
     private function createAdmin(): User
     {
@@ -107,8 +108,9 @@ class ToplesLokalFeatureTest extends TestCase
         $response = $this->actingAs($admin)->post(route('admin.products.store'), [
             'name' => 'Lapis Legit Uji',
             'category_id' => $category->id,
+            'umkm_id' => $this->createUmkm()->id,
             'description' => 'Deskripsi kue lapis legit yang sangat enak.',
-            'price' => 50000,
+            'base_price' => 50000,
             'sales_type' => Product::SALES_TYPE_STOCK,
             'stock' => 15,
             'image' => UploadedFile::fake()->image('lapis.jpg'),
@@ -120,7 +122,8 @@ class ToplesLokalFeatureTest extends TestCase
         $this->assertDatabaseHas('products', [
             'name' => 'Lapis Legit Uji',
             'slug' => 'lapis-legit-uji',
-            'price' => 50000,
+            'base_price' => 50000,
+            'price' => 55000,
             'sales_type' => Product::SALES_TYPE_STOCK,
             'stock' => 15,
         ]);
@@ -134,8 +137,9 @@ class ToplesLokalFeatureTest extends TestCase
         $response = $this->actingAs($admin)->post(route('admin.products.store'), [
             'name' => 'Kue Ultah Cokelat',
             'category_id' => $category->id,
+            'umkm_id' => $this->createUmkm()->id,
             'description' => 'Kue ulang tahun cokelat custom.',
-            'price' => 150000,
+            'base_price' => 150000,
             'sales_type' => Product::SALES_TYPE_PREORDER,
             'preorder_duration' => '3 hari kerja',
             'is_active' => 1,
@@ -158,13 +162,14 @@ class ToplesLokalFeatureTest extends TestCase
         $response = $this->actingAs($admin)->post(route('admin.products.store'), [
             'name' => 'Kue Error',
             'category_id' => $category->id,
+            'umkm_id' => $this->createUmkm()->id,
             'description' => 'Deskripsi',
-            'price' => -5000,
+            'base_price' => -5000,
             'sales_type' => 'invalid_type',
             'stock' => -2,
         ]);
 
-        $response->assertSessionHasErrors(['price', 'sales_type']);
+        $response->assertSessionHasErrors(['base_price', 'sales_type']);
     }
 
     public function test_product_validation_rejects_non_image_file(): void
@@ -175,8 +180,9 @@ class ToplesLokalFeatureTest extends TestCase
         $response = $this->actingAs($admin)->post(route('admin.products.store'), [
             'name' => 'Kue PDF',
             'category_id' => $category->id,
+            'umkm_id' => $this->createUmkm()->id,
             'description' => 'Deskripsi',
-            'price' => 20000,
+            'base_price' => 20000,
             'sales_type' => Product::SALES_TYPE_STOCK,
             'stock' => 5,
             'image' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
@@ -193,7 +199,7 @@ class ToplesLokalFeatureTest extends TestCase
     {
         $category = Category::create(['name' => 'Kue Basah', 'is_active' => true]);
 
-        $activeProduct = Product::create([
+        $activeProduct = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Kue Aktif',
             'slug' => 'kue-aktif',
@@ -204,7 +210,7 @@ class ToplesLokalFeatureTest extends TestCase
             'is_active' => true,
         ]);
 
-        $inactiveProduct = Product::create([
+        $inactiveProduct = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Kue Nonaktif',
             'slug' => 'kue-nonaktif',
@@ -228,7 +234,7 @@ class ToplesLokalFeatureTest extends TestCase
     {
         $inactiveCategory = Category::create(['name' => 'Kategori Nonaktif', 'is_active' => false]);
 
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $inactiveCategory->id,
             'name' => 'Kue Tersembunyi',
             'slug' => 'kue-tersembunyi',
@@ -254,7 +260,7 @@ class ToplesLokalFeatureTest extends TestCase
         $catA = Category::create(['name' => 'Kue Kering', 'is_active' => true]);
         $catB = Category::create(['name' => 'Jajanan Pasar', 'is_active' => true]);
 
-        Product::create([
+        Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $catA->id,
             'name' => 'Nastar Spesial',
             'slug' => 'nastar-spesial',
@@ -265,7 +271,7 @@ class ToplesLokalFeatureTest extends TestCase
             'is_active' => true,
         ]);
 
-        Product::create([
+        Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $catB->id,
             'name' => 'Klepon Kenyal',
             'slug' => 'klepon-kenyal',
@@ -302,7 +308,7 @@ class ToplesLokalFeatureTest extends TestCase
             'is_active' => true,
         ]);
 
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Nastar Toples',
             'slug' => 'nastar-toples',
@@ -456,7 +462,7 @@ class ToplesLokalFeatureTest extends TestCase
         ]);
 
         $category = Category::create(['name' => 'Kue Basah', 'slug' => 'kue-basah', 'is_active' => true]);
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Rengginang Pandan',
             'slug' => 'rengginang-pandan',
@@ -519,7 +525,7 @@ class ToplesLokalFeatureTest extends TestCase
         $customer->forceFill(['phone' => '081234567891', 'address' => 'Jl. Pontang No 2'])->save();
 
         $category = Category::create(['name' => 'Kue Kering', 'slug' => 'kue-kering', 'is_active' => true]);
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Kerupuk Singkong',
             'slug' => 'kerupuk-singkong',
@@ -778,7 +784,7 @@ class ToplesLokalFeatureTest extends TestCase
         $customer->forceFill(['phone' => '081234567890', 'address' => 'Jl. Pontang No 1'])->save();
 
         $category = Category::create(['name' => 'Kue Basah', 'slug' => 'kue-basah', 'is_active' => true]);
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Rengginang Pandan',
             'slug' => 'rengginang-pandan',
@@ -931,7 +937,7 @@ class ToplesLokalFeatureTest extends TestCase
         $customer2->forceFill(['phone' => '081234567891', 'address' => 'Jl. Pontang No 2'])->save();
 
         $category = Category::create(['name' => 'Kue Basah', 'slug' => 'kue-basah', 'is_active' => true]);
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Stok Satu',
             'slug' => 'stok-satu',
@@ -977,7 +983,7 @@ class ToplesLokalFeatureTest extends TestCase
         $customer->forceFill(['phone' => '081234567890', 'address' => 'Jl. Pontang No 1'])->save();
 
         $category = Category::create(['name' => 'Kue Basah', 'slug' => 'kue-basah', 'is_active' => true]);
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Stok Dua',
             'slug' => 'stok-dua',
@@ -1023,7 +1029,7 @@ class ToplesLokalFeatureTest extends TestCase
         $customer->forceFill(['phone' => '081234567890', 'address' => 'Jl. Pontang No 1'])->save();
 
         $category = Category::create(['name' => 'Kue Basah', 'slug' => 'kue-basah', 'is_active' => true]);
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Preorder',
             'slug' => 'preorder-test',
@@ -1065,7 +1071,7 @@ class ToplesLokalFeatureTest extends TestCase
         $customer->forceFill(['phone' => '081234567890', 'address' => 'Jl. Pontang No 1'])->save();
 
         $category = Category::create(['name' => 'Kue Basah', 'slug' => 'kue-basah', 'is_active' => true]);
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Kedaluwarsa',
             'slug' => 'kedaluwarsa-test',
@@ -1122,7 +1128,7 @@ class ToplesLokalFeatureTest extends TestCase
         $customer->forceFill(['phone' => '081234567890', 'address' => 'Jl. Pontang No 1'])->save();
 
         $category = Category::create(['name' => 'Kue Basah', 'slug' => 'kue-basah', 'is_active' => true]);
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'Review',
             'slug' => 'review-test',
@@ -1368,7 +1374,7 @@ class ToplesLokalFeatureTest extends TestCase
         $admin = $this->createAdmin();
 
         $category = Category::create(['name' => 'Kue Basah', 'slug' => 'kue-basah', 'is_active' => true]);
-        $product = Product::create([
+        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
             'category_id' => $category->id,
             'name' => 'G Test',
             'slug' => 'g-test',

@@ -39,8 +39,7 @@ class CartController extends Controller
 
         $product = Product::with('category')
             ->where('id', $validated['product_id'])
-            ->where('is_active', true)
-            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->purchasable()
             ->first();
 
         if (! $product) {

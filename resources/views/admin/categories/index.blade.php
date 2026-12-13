@@ -78,7 +78,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-4 py-8 text-center text-brown-400">Belum ada data kategori.</td>
+                        <td colspan="5" class="px-4 py-8 text-center text-brown-400">Belum ada kategori. Tambah kategori dulu. <a href="{{ route('admin.categories.create') }}" class="text-terracotta underline">Tambah kategori</a></td>
                     </tr>
                 @endforelse
             </tbody>

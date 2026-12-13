@@ -17,7 +17,7 @@ class ProductController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Product::with('category');
+        $query = Product::with(['category', 'umkm']);
 
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
@@ -45,12 +45,13 @@ class ProductController extends Controller
     {
         $categories = Category::orderBy('name')->get();
 
-        return view('admin.products.create', compact('categories'));
+        return view('admin.products.create', ['categories' => $categories, 'umkms' => \App\Models\Umkm::active()->orderBy('name')->get(), 'markupPercent' => \App\Models\StoreSetting::markupPercent()]);
     }
 
     public function store(ProductStoreRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $data['price'] = Product::sellingPrice((int) $data['base_price'], \App\Models\StoreSetting::markupPercent());
 
         // Buat slug otomatis dan jamin unik
         $data['slug'] = $this->generateUniqueSlug($request->name);
@@ -79,12 +80,13 @@ class ProductController extends Controller
     {
         $categories = Category::orderBy('name')->get();
 
-        return view('admin.products.edit', compact('product', 'categories'));
+        return view('admin.products.edit', ['product' => $product, 'categories' => $categories, 'umkms' => \App\Models\Umkm::active()->orderBy('name')->get(), 'markupPercent' => \App\Models\StoreSetting::markupPercent()]);
     }
 
     public function update(ProductUpdateRequest $request, Product $product): RedirectResponse
     {
         $data = $request->validated();
+        $data['price'] = Product::sellingPrice((int) $data['base_price'], \App\Models\StoreSetting::markupPercent());
 
         // Slug tidak diubah otomatis saat nama diedit untuk menjaga stabilitas URL.
         // Jika slug kosong (safety fallback), buat baru yang unik.

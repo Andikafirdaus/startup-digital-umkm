@@ -42,6 +42,7 @@
                class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.categories.*') ? 'bg-terracotta text-white' : 'text-cream-200/80 hover:bg-brown-800 hover:text-white' }}">
                 Kategori
             </a>
+            <a href="{{ route('admin.umkms.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium {{ request()->routeIs('admin.umkms.*') ? 'bg-terracotta text-white' : 'text-cream-200/80 hover:bg-brown-800' }}">UMKM</a>
             <a href="{{ route('admin.products.index') }}"
                class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.products.*') ? 'bg-terracotta text-white' : 'text-cream-200/80 hover:bg-brown-800 hover:text-white' }}">
                 Produk

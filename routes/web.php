@@ -91,6 +91,9 @@ Route::prefix('admin')
             ->name('categories.toggle-status');
         Route::resource('categories', AdminCategoryController::class)->except(['show', 'destroy']);
 
+        Route::patch('/umkms/{umkm}/toggle-status', [\App\Http\Controllers\Admin\UmkmController::class, 'toggleStatus'])->name('umkms.toggle-status');
+        Route::resource('umkms', \App\Http\Controllers\Admin\UmkmController::class)->except(['show', 'destroy']);
+
         // Kelola Produk (tidak ada destroy permanen)
         Route::patch('/products/{product}/toggle-status', [AdminProductController::class, 'toggleStatus'])
             ->name('products.toggle-status');
@@ -104,6 +107,8 @@ Route::prefix('admin')
         Route::post('/orders/{order}/cancellation', [AdminOrderController::class, 'handleCancellation'])->name('orders.cancellation');
         Route::post('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
         Route::post('/orders/{order}/cod-confirmation', [AdminOrderController::class, 'codConfirmation'])->name('orders.cod-confirmation');
+
+        Route::patch('/delivery-settings/markup', [DeliverySettingsController::class, 'updateMarkup'])->name('delivery-settings.markup');
 
         // Pengaturan Pengiriman: lokasi toko & zona ongkir
         Route::get('/delivery-settings', [DeliverySettingsController::class, 'index'])->name('delivery-settings.index');

@@ -11,6 +11,12 @@
         </a>
     </div>
 
+    @if ($categories->isEmpty())
+        <p class="mb-4 p-4 bg-amber-50 rounded-xl text-xs">Belum ada kategori. Tambah kategori dulu. <a href="{{ route('admin.categories.create') }}" class="text-terracotta underline">Tambah kategori</a></p>
+    @endif
+    @if (! \App\Models\Umkm::exists())
+        <p class="mb-4 p-4 bg-amber-50 rounded-xl text-xs">Belum ada UMKM. Tambah UMKM dulu. <a href="{{ route('admin.umkms.create') }}" class="text-terracotta underline">Tambah UMKM</a></p>
+    @endif
     {{-- Filter --}}
     <form method="GET" action="{{ route('admin.products.index') }}" class="bg-white rounded-2xl p-4 border border-cream-200 shadow-warm mb-6 grid grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kue..." class="rounded-xl border-gray-300 col-span-2 lg:col-span-1">
@@ -23,7 +29,7 @@
         <select name="sales_type" class="rounded-xl border-gray-300">
             <option value="">Semua Jenis</option>
             <option value="stock" {{ request('sales_type') === 'stock' ? 'selected' : '' }}>Stok</option>
-            <option value="preorder" {{ request('sales_type') === 'preorder' ? 'selected' : '' }}>Pre-order</option>
+            <option value="preorder" {{ request('sales_type') === 'preorder' ? 'selected' : '' }}>Pesan dulu</option>
         </select>
         <select name="status" class="rounded-xl border-gray-300">
             <option value="">Semua Status</option>
@@ -31,13 +37,13 @@
             <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Nonaktif</option>
         </select>
         <div class="flex gap-1 col-span-2 lg:col-span-1">
-            <button type="submit" class="flex-grow py-2 rounded-xl font-semibold bg-cream-200 text-brown-800">Filter</button>
+            <button type="submit" class="flex-grow py-2 rounded-xl font-semibold bg-cream-200 text-brown-800">Terapkan</button>
             @if (request()->hasAny(['search', 'category_id', 'sales_type', 'status']))
-                <a href="{{ route('admin.products.index') }}" class="px-2 py-2 text-brown-500">Reset</a>
+                <a href="{{ route('admin.products.index') }}" class="px-2 py-2 text-brown-500">Hapus filter</a>
             @endif
         </div>
     </form>
-</x-admin-layout>
+
     {{-- Tabel Produk --}}
     <div class="bg-white rounded-2xl border border-cream-200 shadow-warm overflow-x-auto">
         <table class="w-full text-xs text-left">
@@ -45,9 +51,9 @@
                 <tr>
                     <th class="px-4 py-3">Produk</th>
                     <th class="px-4 py-3">Kategori</th>
-                    <th class="px-4 py-3">Harga</th>
+                    <th class="px-4 py-3">UMKM</th><th class="px-4 py-3">Harga UMKM</th><th class="px-4 py-3">Harga jual</th>
                     <th class="px-4 py-3">Jenis</th>
-                    <th class="px-4 py-3 text-center">Stok / PO</th>
+                    <th class="px-4 py-3 text-center">Stok / Pesanan</th>
                     <th class="px-4 py-3 text-center">Status</th>
                     <th class="px-4 py-3 text-right">Aksi</th>
                 </tr>
@@ -57,10 +63,11 @@
                     <tr class="hover:bg-cream-50/50">
                         <td class="px-4 py-3 font-semibold text-brown-900">{{ $p->name }}</td>
                         <td class="px-4 py-3 text-brown-600">{{ $p->category->name ?? '-' }}</td>
+                        <td class="px-4 py-3">{{ $p->umkm?->name ?? 'Belum punya UMKM' }}</td><td class="px-4 py-3">Rp{{ number_format($p->base_price, 0, ',', '.') }}</td>
                         <td class="px-4 py-3 font-semibold text-brown-900">Rp{{ number_format($p->price, 0, ',', '.') }}</td>
                         <td class="px-4 py-3">
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $p->isPreorder() ? 'bg-terracotta-100 text-terracotta-700' : 'bg-sage-100 text-sage-700' }}">
-                                {{ $p->isPreorder() ? 'Pre-order' : 'Stok' }}
+                                {{ $p->isPreorder() ? 'Pesan dulu' : 'Stok' }}
                             </span>
                         </td>
                         <td class="px-4 py-3 text-center">
@@ -78,7 +85,7 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 text-right space-x-2">
-                            <a href="{{ route('admin.products.edit', $p) }}" class="text-terracotta hover:underline font-medium">Edit</a>
+                            <a href="{{ route('admin.products.edit', $p) }}" class="text-terracotta hover:underline font-medium">Ubah</a>
                             <form method="POST" action="{{ route('admin.products.toggle-status', $p) }}" class="inline">
                                 @csrf @method('PATCH')
                                 <button type="submit" class="text-brown-500 hover:text-brown-800 text-[11px]" onclick="return confirm('Ubah status produk ini?')">
@@ -88,7 +95,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-4 py-8 text-center text-brown-400">Belum ada produk kue.</td></tr>
+                    <tr><td colspan="9" class="px-4 py-8 text-center text-brown-400">Belum ada produk. Setelah kategori dan UMKM siap, <a href="{{ route('admin.products.create') }}" class="text-terracotta underline">tambah produk pertama</a>.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -97,3 +104,5 @@
         @endif
     </div>
 
+
+</x-admin-layout>

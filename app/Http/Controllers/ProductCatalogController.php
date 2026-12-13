@@ -15,16 +15,14 @@ class ProductCatalogController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Product::where('is_active', true)
-            ->whereHas('category', fn ($q) => $q->where('is_active', true))
-            ->with('category');
+        $query = Product::purchasable()->with(['category', 'umkm:id,name,region']);
 
         // Pencarian nama produk atau nama UMKM pembuat
         if ($request->filled('search')) {
             $term = '%' . $request->search . '%';
             $query->where(function ($q) use ($term) {
                 $q->where('name', 'like', $term)
-                    ->orWhere('umkm_name', 'like', $term);
+                    ->orWhereHas('umkm', fn ($umkm) => $umkm->where('name', 'like', $term));
             });
         }
 
@@ -54,16 +52,15 @@ class ProductCatalogController extends Controller
     public function show(string $slug): View
     {
         $product = Product::where('slug', $slug)
-            ->where('is_active', true)
-            ->whereHas('category', fn ($q) => $q->where('is_active', true))
-            ->with('category')
+            ->purchasable()
+            ->with(['category', 'umkm:id,name,region'])
             ->firstOrFail();
 
         // Produk lainnya dari kategori yang sama (maksimal 4, hanya aktif, kecuali produk ini)
         $relatedProducts = Product::where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
-            ->where('is_active', true)
-            ->with('category')
+            ->purchasable()
+            ->with(['category', 'umkm:id,name,region'])
             ->latest()
             ->take(4)
             ->get();

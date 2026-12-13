@@ -3,6 +3,18 @@
 
     <div class="space-y-6">
         <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
+            <h2 class="font-serif font-bold text-lg text-brown-900">Persentase mark up harga</h2>
+            <p class="text-xs text-brown-500 mt-1">Harga jual = harga UMKM + persentase ini</p>
+            <p class="text-xs text-brown-500 mt-1">Harga jual dibulatkan ke atas ke kelipatan Rp500. Perubahan berlaku untuk semua produk, tetapi tidak mengubah pesanan lama.</p>
+            <form method="POST" action="{{ route('admin.delivery-settings.markup') }}" class="mt-4 space-y-3">
+                @csrf @method('PATCH')
+                <label for="markup-percent" class="block text-xs font-semibold">Persentase mark up (%)</label>
+                <input id="markup-percent" name="markup_percent" type="number" min="0" max="100" step="0.01" required value="{{ old('markup_percent', \App\Models\StoreSetting::markupPercent()) }}" class="rounded-xl border-cream-300 text-sm">
+                <x-input-error :messages="$errors->get('markup_percent')" />
+                <button class="px-5 py-3 rounded-xl text-xs font-semibold bg-terracotta text-white">Simpan dan perbarui harga jual</button>
+            </form>
+        </section>
+        <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
             <div class="mb-5">
                 <h2 class="font-serif font-bold text-lg text-brown-900">Lokasi Asal Pengiriman</h2>
                 <p class="text-xs text-brown-500 mt-1">Cari alamat toko atau klik peta untuk menentukan titik asal jarak pengiriman.</p>

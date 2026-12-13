@@ -1,10 +1,10 @@
 <x-public-layout>
     <x-slot name="title">Checkout Pesanan</x-slot>
     <x-slot name="styles">
-        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAo6h1UMRiBHBoJZVJ927NRwBLnOr4XXQCtrisL4=" crossorigin="">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     </x-slot>
     <x-slot name="scripts">
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQC7B9OL524QhPjUz9PcVnB2fYfB3g4fC7eXZmHwU=" crossorigin=""></script>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     </x-slot>
 
     <div class="bg-cream-100/60 border-b border-cream-200 py-8">
@@ -23,60 +23,18 @@
 
         @php
             $initialMethod = old('delivery_method', 'delivery');
-            $initialZoneId = old('shipping_zone_id', $zones->first()?->id);
-            $initialCost   = $initialMethod === 'pickup' ? 0 : ($zones->firstWhere('id', $initialZoneId)?->shipping_cost ?? 0);
+            $groupData = $groups->map(function ($items) {
+                $umkm = $items->first()->product?->umkm;
+                return ['id' => $umkm?->id, 'name' => $umkm?->name ?? 'Belum punya UMKM',
+                    'subtotal' => $items->sum(fn ($item) => $item->getSubtotal()),
+                    'cost' => 0, 'valid' => false, 'message' => 'Ongkir belum dihitung.'];
+            })->values();
         @endphp
-
+        @include('checkout.group-script')
+        <p class="mb-5 p-4 bg-cream-100 rounded-2xl text-xs">Keranjang dari beberapa UMKM akan dipecah menjadi beberapa pesanan, dibayar terpisah.</p>
         <form method="POST" action="{{ route('checkout.store') }}"
-              x-data="{
-                  method: '{{ $initialMethod }}',
-                  zoneId: {{ $initialZoneId ? (int) $initialZoneId : 'null' }},
-                  subtotal: {{ $cart->getTotal() }},
-                  shippingCost: {{ $initialCost }},
-                  distanceKm: null,
-                  locationStatus: 'Pilih titik di peta atau cari alamat untuk menghitung ongkir.',
-                  async setMethod(m) {
-                      this.method = m;
-                      if (m === 'pickup') {
-                          this.shippingCost = 0;
-                      } else {
-                          await this.calculateDistance();
-                      }
-                  },
-                  async calculateDistance() {
-                      const lat = document.getElementById('delivery_latitude')?.value;
-                      const lng = document.getElementById('delivery_longitude')?.value;
-                      if (!lat || !lng) { this.locationStatus = 'Tentukan titik pengiriman di peta dahulu.'; return; }
-                      this.locationStatus = 'Menghitung jarak jalan…';
-                      try {
-                          const response = await fetch('{{ route('api.delivery.distance') }}', {
-                              method: 'POST',
-                              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '{{ csrf_token() }}' },
-                              body: JSON.stringify({ latitude: Number(lat), longitude: Number(lng) })
-                          });
-                          const data = await response.json();
-                          if (!response.ok) throw new Error(data.message || 'Gagal menghitung jarak.');
-                          this.distanceKm = Number(data.distance_km);
-                          const match = @js($zones->map(fn($z) => ['id' => $z->id, 'name' => $z->name, 'min' => (float) $z->min_distance, 'max' => (float) $z->max_distance, 'cost' => $z->shipping_cost])->values());
-                          const zone = match.find((item) => this.distanceKm >= item.min && this.distanceKm <= item.max);
-                          if (!zone) {
-                              this.shippingCost = 0;
-                              this.locationStatus = `Jarak ${this.distanceKm} km di luar zona layanan.`;
-                              return;
-                          }
-                          this.zoneId = zone.id;
-                          this.shippingCost = Number(zone.cost);
-                          this.locationStatus = `Jarak jalan ${this.distanceKm} km · ${zone.name}`;
-                          const input = document.querySelector(`input[name=shipping_zone_id][value="${zone.id}"]`);
-                          if (input) input.checked = true;
-                      } catch (error) {
-                          this.locationStatus = error.message || 'Jarak gagal dihitung. Coba lagi.';
-                      }
-                  },
-                  formatRupiah(n) {
-                      return 'Rp' + Number(n).toLocaleString('id-ID');
-                  }
-              }"
+              x-data="checkoutUmkm(@js($initialMethod), @js($groupData))"
+              x-init="calculateDistance()" @buyer-point.window="calculateDistance()" @buyer-address-changing.window="invalidateLocation()" @submit="if (!ready) $event.preventDefault()"
               class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
             @csrf
 
@@ -90,7 +48,7 @@
                                    x-model="method" @change="setMethod('delivery')"
                                    class="mt-1 w-4 h-4 text-terracotta focus:ring-terracotta border-cream-300">
                             <div>
-                                <span class="font-semibold text-sm text-brown-900">Antar (Delivery)</span>
+                                <span class="font-semibold text-sm text-brown-900">Diantar ke alamat</span>
                                 <p class="text-xs text-brown-500 mt-0.5">{{ config('topleslokal.delivery_note') }}</p>
                             </div>
                         </label>
@@ -100,8 +58,8 @@
                                    x-model="method" @change="setMethod('pickup')"
                                    class="mt-1 w-4 h-4 text-terracotta focus:ring-terracotta border-cream-300">
                             <div>
-                                <span class="font-semibold text-sm text-brown-900">Ambil Sendiri (Pickup)</span>
-                                <p class="text-xs text-brown-500 mt-0.5">Gratis ongkir, ambil di {{ config('topleslokal.address') }}.</p>
+                                <span class="font-semibold text-sm text-brown-900">Ambil sendiri</span>
+                                <p class="text-xs text-brown-500 mt-0.5">Ambil di UMKM yang bersangkutan. Ongkir Rp0.</p>
                             </div>
                         </label>
                     </div>
@@ -127,8 +85,8 @@
                         <div class="sm:col-span-2" x-show="method === 'delivery'">
                             <label for="delivery_address" class="block text-xs font-semibold text-brown-700 mb-1.5">Alamat Lengkap Pengiriman</label>
                             <textarea id="delivery_address" name="delivery_address" rows="3"
-                                      :required="method === 'delivery'"
-                                      class="w-full py-2.5 px-4 rounded-xl border-cream-300 text-sm focus:border-terracotta focus:ring focus:ring-terracotta/20">Jl. Pontang No 1</textarea>
+                                      :required="method === 'delivery'" @input="invalidateLocation()"
+                                      class="w-full py-2.5 px-4 rounded-xl border-cream-300 text-sm focus:border-terracotta focus:ring focus:ring-terracotta/20">{{ old('delivery_address', $user->address) }}</textarea>
                             @error('delivery_address') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div class="sm:col-span-2">
@@ -174,7 +132,7 @@
                                    class="mt-1 w-4 h-4 text-terracotta focus:ring-terracotta border-cream-300">
                             <div>
                                 <span class="font-semibold text-sm text-brown-900">COD (Bayar di Tempat)</span>
-                                <p class="text-xs text-brown-500 mt-0.5">Bayar tunai saat pesanan diantar atau diambil. Pesanan langsung diproses.</p>
+                                <p class="text-xs text-brown-500 mt-0.5">Bayar tunai saat pesanan diantar atau diambil. Pesanan menunggu konfirmasi admin.</p>
                             </div>
                         </label>
                     </div>
@@ -184,56 +142,26 @@
 
             <div class="space-y-6 sticky top-24">
                 <div class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
-                    <h3 class="font-serif font-bold text-lg text-brown-900 mb-4">Zona Ongkir</h3>
-                    <div class="space-y-2.5" x-show="method === 'delivery'">
-                        @foreach ($zones as $zone)
-                            <label class="flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors"
-                                   :class="zoneId === {{ $zone->id }} ? 'border-terracotta bg-terracotta-50' : 'border-cream-200 hover:border-cream-300'">
-                                <span class="text-xs font-semibold text-brown-900">{{ $zone->name }}</span>
-                                <div class="flex items-center gap-2.5">
-                                    <span class="text-xs font-bold text-brown-700">Rp{{ number_format($zone->shipping_cost, 0, ',', '.') }}</span>
-                                    <input type="radio" name="shipping_zone_id" value="{{ $zone->id }}"
-                                           data-cost="{{ $zone->shipping_cost }}"
-                                           @checked($initialZoneId == $zone->id)
-                                           :required="method === 'delivery'"
-                                           @change="zoneId = {{ $zone->id }}; shippingCost = {{ $zone->shipping_cost }}"
-                                           class="w-4 h-4 text-terracotta focus:ring-terracotta border-cream-300">
-                                </div>
-                            </label>
-                        @endforeach
-                        @error('shipping_zone_id') <p class="text-red-600 text-xs mt-2">{{ $message }}</p> @enderror
+                    <h3 class="font-serif font-bold text-lg text-brown-900 mb-4">Ringkasan per UMKM</h3>
+                    @foreach ($groups->values() as $groupItems)
+                        @php $umkm = $groupItems->first()->product?->umkm; @endphp
+                        <section class="mb-5 pb-4 border-b border-cream-200 space-y-2 text-xs">
+                            <h4 class="font-semibold text-brown-900">{{ $groupItems->first()->product?->umkmDisplay() ?? 'Produk belum memiliki UMKM' }}</h4>
+                            @foreach ($groupItems as $item)
+                                <div class="flex justify-between gap-3"><span>{{ $item->quantity }}x {{ $item->product?->name ?? 'Produk tidak tersedia' }}</span><span>Rp{{ number_format($item->getSubtotal(), 0, ',', '.') }}</span></div>
+                            @endforeach
+                            <p x-show="method === 'pickup'">Ambil di {{ $umkm?->name }} - {{ $umkm?->address }}</p>
+                            <div class="flex justify-between"><span>Subtotal</span><span x-text="formatRupiah(groups[{{ $loop->index }}].subtotal)"></span></div>
+                            <div class="flex justify-between"><span>Ongkir</span><span x-text="method === 'pickup' ? 'Rp0' : (groups[{{ $loop->index }}].valid ? formatRupiah(groups[{{ $loop->index }}].cost) : 'Belum tersedia')"></span></div>
+                            <p x-show="method === 'delivery'" x-text="groups[{{ $loop->index }}].message" :class="groups[{{ $loop->index }}].valid ? 'text-sage-700' : 'text-red-700'" role="status"></p>
+                            <div class="flex justify-between font-semibold"><span>Total UMKM</span><span x-text="method === 'pickup' || groups[{{ $loop->index }}].valid ? formatRupiah(groups[{{ $loop->index }}].subtotal + (method === 'pickup' ? 0 : groups[{{ $loop->index }}].cost)) : 'Menunggu ongkir'"></span></div>
+                        </section>
+                    @endforeach
+                    <div class="flex justify-between items-center mb-5 text-sm font-bold">
+                        <span>Total keseluruhan</span><span class="text-terracotta" x-text="ready ? formatRupiah(total) : 'Menunggu ongkir'"></span>
                     </div>
-                    <p class="text-xs text-sage-700 font-medium" x-show="method === 'pickup'">
-                        Metode Pickup dipilih — Ongkir Rp0 (Gratis).
-                    </p>
-                </div>
-
-                <div class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
-                    <h3 class="font-serif font-bold text-lg text-brown-900 mb-4 pb-3 border-b border-cream-200">Ringkasan Pesanan</h3>
-                    <div class="space-y-2.5 mb-5">
-                        @foreach ($items as $item)
-                            <div class="flex justify-between text-xs text-brown-600 gap-3">
-                                <span class="line-clamp-2">{{ $item->quantity }}x {{ $item->product?->name ?? 'Produk' }}</span>
-                                <span class="font-semibold text-brown-900 shrink-0">Rp{{ number_format($item->getSubtotal(), 0, ',', '.') }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="space-y-2 text-xs sm:text-sm pb-4 border-b border-cream-100 mb-4">
-                        <div class="flex justify-between text-brown-600">
-                            <span>Subtotal</span>
-                            <span class="font-semibold text-brown-900">Rp{{ number_format($cart->getTotal(), 0, ',', '.') }}</span>
-                        </div>
-                        <div class="flex justify-between text-brown-600">
-                            <span>Ongkir</span>
-                            <span class="font-semibold text-brown-900" x-text="formatRupiah(shippingCost)"></span>
-                        </div>
-                    </div>
-                    <div class="flex justify-between items-center mb-5">
-                        <span class="font-serif font-bold text-base text-brown-900">Total Bayar</span>
-                        <span class="font-serif font-bold text-xl text-terracotta" x-text="formatRupiah(subtotal + shippingCost)"></span>
-                    </div>
-                    <button type="submit"
-                            class="w-full py-3.5 px-6 rounded-2xl font-semibold text-sm bg-terracotta text-white hover:bg-terracotta-dark transition-colors shadow-warm">
+                    <button type="submit" :disabled="!ready"
+                            class="disabled:opacity-50 disabled:cursor-not-allowed w-full py-3.5 px-6 rounded-2xl font-semibold text-sm bg-terracotta text-white hover:bg-terracotta-dark transition-colors shadow-warm">
                         Buat Pesanan Sekarang
                     </button>
                 </div>
@@ -245,24 +173,11 @@
                 const mapElement = document.getElementById('delivery-map');
                 if (!mapElement || typeof L === 'undefined') return;
 
-                let store = { latitude: -6.2086, longitude: 105.9061, address: 'Pontang (titik sementara)' };
-                try {
-                    const response = await fetch('{{ route('api.delivery.location') }}', { headers: { 'Accept': 'application/json' } });
-                    const data = await response.json();
-                    if (data.store) store = data.store;
-                    if (!data.configured) {
-                        const form = document.querySelector('form[x-data]');
-                        if (form && form.__x) form.__x.$data.locationStatus = 'Lokasi toko masih sementara. Admin perlu mengatur pin toko.';
-                    }
-                } catch (error) { /* Tetap izinkan memilih pin, server akan menolak ongkir sampai titik toko diatur. */ }
-
-                const storePoint = [Number(store.latitude), Number(store.longitude)];
+                const storePoint = [-6.2086, 105.9061];
                 const map = L.map(mapElement).setView(storePoint, 13);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; OpenStreetMap contributors'
+                    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
                 }).addTo(map);
-                L.marker(storePoint).addTo(map).bindPopup(`<strong>{{ config('topleslokal.name') }}</strong><br>${store.address || 'Lokasi toko'}`);
 
                 const latInput = document.getElementById('delivery_latitude');
                 const lngInput = document.getElementById('delivery_longitude');
@@ -275,8 +190,7 @@
                     latInput.value = Number(point.lat).toFixed(7);
                     lngInput.value = Number(point.lng).toFixed(7);
                     buyerMarker.setLatLng(point);
-                    const form = document.querySelector('form[x-data]');
-                    if (form && form.__x) form.__x.$data.calculateDistance();
+                    window.dispatchEvent(new Event('buyer-point'));
                 };
                 map.on('click', (event) => updateBuyerPoint(event.latlng));
                 buyerMarker.on('dragend', () => updateBuyerPoint(buyerMarker.getLatLng()));
@@ -290,11 +204,12 @@
                     button.disabled = true;
                     button.textContent = 'Mencari…';
                     try {
+                        window.dispatchEvent(new Event('buyer-address-changing'));
                         if (address) address.value = query;
                         const response = await fetch('{{ route('api.delivery.locate') }}', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
-                            body: JSON.stringify({ address: query })
+                            body: JSON.stringify({ address: query, coordinates_only: true })
                         });
                         const data = await response.json();
                         if (!response.ok) throw new Error(data.message || 'Alamat tidak ditemukan di area layanan.');
@@ -303,16 +218,10 @@
                         lngInput.value = point.lng.toFixed(7);
                         buyerMarker.setLatLng(point);
                         map.flyTo(point, 16);
-                        const form = document.querySelector('form[x-data]');
-                        if (form && form.__x) {
-                            form.__x.$data.distanceKm = Number(data.distance_km);
-                            form.__x.$data.locationStatus = `Jarak jalan ${data.distance_km} km. Tarif dihitung otomatis.`;
-                            await form.__x.$data.calculateDistance();
-                        }
+                        if (address) address.value = data.address;
+                        window.dispatchEvent(new Event('buyer-point'));
                     } catch (error) {
-                        const form = document.querySelector('form[x-data]');
-                        if (form && form.__x) form.__x.$data.locationStatus = error.message;
-                        else alert(error.message);
+                        alert(error.message || 'Alamat belum ditemukan. Coba lagi.');
                     } finally {
                         button.disabled = false;
                         button.textContent = 'Cari';
@@ -326,8 +235,7 @@
                         updateBuyerPoint(point);
                         map.flyTo(point, 16);
                     }, () => {
-                        const form = document.querySelector('form[x-data]');
-                        if (form && form.__x) form.__x.$data.locationStatus = 'GPS tidak tersedia. Cari alamat atau geser pin di peta.';
+                        alert('Lokasi perangkat tidak tersedia. Cari alamat atau geser pin di peta.');
                     });
                 });
             });

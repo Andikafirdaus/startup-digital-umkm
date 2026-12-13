@@ -62,9 +62,9 @@ class DeliveryLocationService
     }
 
     /** Driving distance estimate via OSRM route service (no API key). */
-    public function drivingDistanceKm(float $lat, float $lng): float
+    public function drivingDistanceKm(float $lat, float $lng, ?array $origin = null): float
     {
-        $origin = $this->storeCoordinates();
+        $origin ??= $this->storeCoordinates();
         $url = sprintf('https://router.project-osrm.org/route/v1/driving/%F,%F;%F,%F', $origin['lng'], $origin['lat'], $lng, $lat);
 
         try {
@@ -85,6 +85,18 @@ class DeliveryLocationService
         }
 
         return round(((float) $meters) / 1000, 1);
+    }
+
+    public function umkmCoordinates(\App\Models\Umkm $umkm): array
+    {
+        if (! is_numeric($umkm->latitude) || ! is_numeric($umkm->longitude)
+            || abs((float) $umkm->latitude) > 90 || abs((float) $umkm->longitude) > 180) {
+            throw ValidationException::withMessages([
+                'delivery_address' => "Lokasi UMKM {$umkm->name} belum lengkap. Pilih ambil sendiri atau hubungi admin.",
+            ]);
+        }
+
+        return ['lat' => (float) $umkm->latitude, 'lng' => (float) $umkm->longitude];
     }
 
     public function storeCoordinates(): array

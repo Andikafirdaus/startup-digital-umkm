@@ -450,8 +450,7 @@ class ToplesLokalFeatureTest extends TestCase
     {
         $customer = $this->createCustomer();
         $customer->forceFill(['phone' => '081234567890', 'address' => 'Jl. Pontang No 1'])->save();
-        config(['topleslokal.store_settings_from_database' => true]);
-        StoreSetting::query()->firstOrCreate()->update(['address' => 'Titik awal toko', 'latitude' => -6.2086, 'longitude' => 105.9061]);
+        $umkm = $this->createUmkm(['latitude' => -6.1, 'longitude' => 106.1]);
 
         $zone = ShippingZone::create([
             'name' => 'Zona 1 (0 - 3 km)',
@@ -462,7 +461,7 @@ class ToplesLokalFeatureTest extends TestCase
         ]);
 
         $category = Category::create(['name' => 'Kue Basah', 'slug' => 'kue-basah', 'is_active' => true]);
-        $product = Product::create(['umkm_id' => $this->createUmkm()->id,
+        $product = Product::create(['umkm_id' => $umkm->id,
             'category_id' => $category->id,
             'name' => 'Rengginang Pandan',
             'slug' => 'rengginang-pandan',
@@ -512,6 +511,8 @@ class ToplesLokalFeatureTest extends TestCase
         $this->assertEquals(Order::STATUS_PENDING_PAYMENT, $order->status);
         $this->assertEquals(60000, $order->subtotal);
         $this->assertEquals(5000, $order->shipping_cost);
+        $this->assertSame($umkm->id, $order->umkm_id);
+        Http::assertSent(fn ($request) => str_contains($request->url(), '106.100000,-6.100000;105.906100,-6.208600'));
         $this->assertEquals(8, $product->fresh()->stock);
         $this->assertEquals(0, CartItem::count());
         $this->assertNotNull($order->payment_deadline);

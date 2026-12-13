@@ -24,7 +24,7 @@ class OrderController extends Controller
 
         $tab = $request->query('tab', 'all');
 
-        $filteredQuery = Order::with(['user', 'items', 'payment', 'shippingZone'])
+        $filteredQuery = Order::with(['user', 'items', 'payment', 'shippingZone', 'umkm'])
             ->latest();
         if ($tab === 'pending_payment') {
             $filteredQuery->where('status', Order::STATUS_PENDING_PAYMENT);
@@ -53,6 +53,10 @@ class OrderController extends Controller
             ]);
         }
 
+        if ($request->filled('umkm_id')) {
+            $filteredQuery->where('umkm_id', $request->umkm_id);
+        }
+
         $orders = $filteredQuery->paginate(15)->withQueryString();
 
         $counts = [
@@ -64,7 +68,7 @@ class OrderController extends Controller
             'finished' => Order::whereIn('status', [Order::STATUS_COMPLETED, Order::STATUS_CANCELLED, Order::STATUS_EXPIRED])->count(),
         ];
 
-        return view('admin.orders.index', compact('orders', 'tab', 'counts'));
+        return view('admin.orders.index', ['orders' => $orders, 'tab' => $tab, 'counts' => $counts, 'umkms' => \App\Models\Umkm::orderBy('name')->get(['id', 'name'])]);
     }
 
     /**
@@ -72,7 +76,7 @@ class OrderController extends Controller
      */
     public function show(Order $order): View
     {
-        $order->load(['user', 'items.product', 'payment', 'shippingZone', 'statusHistories.changedBy']);
+        $order->load(['user', 'items.product', 'payment', 'shippingZone', 'statusHistories.changedBy', 'umkm']);
 
         return view('admin.orders.show', compact('order'));
     }

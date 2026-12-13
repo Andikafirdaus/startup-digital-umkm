@@ -19,6 +19,11 @@ class Umkm extends Model
 
     protected $casts = ['latitude' => 'decimal:7', 'longitude' => 'decimal:7', 'is_active' => 'boolean'];
 
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

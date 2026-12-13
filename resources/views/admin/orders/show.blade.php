@@ -23,6 +23,13 @@
         <div class="mb-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">{{ session('error') }}</div>
     @endif
 
+    @if ($order->umkm)
+        <section class="mb-5 p-5 bg-white rounded-2xl border border-cream-200 text-xs space-y-2">
+            <h3 class="font-semibold text-base">UMKM: {{ $order->umkm->name }}</h3>
+            <p>Nomor WhatsApp: {{ $order->umkm->whatsapp }}</p>
+            <p>Alamat UMKM: {{ $order->umkm->address }}</p>
+        </section>
+    @endif
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {{-- Data Pembeli & Pengiriman --}}
         <div class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
@@ -86,11 +93,13 @@
                         <div>
                             <span class="font-semibold text-brown-900">{{ $item->product_name }}</span>
                             <span class="text-brown-400 ml-1.5">{{ $item->quantity }}x</span>
+                            <p class="mt-1 text-brown-600">Harga UMKM: Rp{{ number_format($item->base_price, 0, ',', '.') }} / buah ? Bagian UMKM: Rp{{ number_format($item->base_price * $item->quantity, 0, ',', '.') }}</p>
                         </div>
                         <span class="font-semibold">Rp{{ number_format($item->subtotal, 0, ',', '.') }}</span>
                     </div>
                 @endforeach
             </div>
+            <p class="mt-4 font-semibold text-xs">Total bagian UMKM: Rp{{ number_format($order->items->sum(fn ($item) => $item->base_price * $item->quantity), 0, ',', '.') }}</p>
             <div class="mt-4 pt-3 border-t border-cream-100 flex justify-between text-xs">
                 <span class="text-brown-500">Subtotal + Ongkir ({{ $order->isDelivery() ? 'Rp'.number_format($order->shipping_cost, 0, ',', '.') : 'Gratis' }})</span>
                 <span class="font-serif font-bold text-sm text-terracotta">Rp{{ number_format($order->getTotal(), 0, ',', '.') }}</span>

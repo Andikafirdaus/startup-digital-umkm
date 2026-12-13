@@ -59,12 +59,21 @@ class DeliveryLocationController extends Controller
         $data = $request->validate([
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'umkm_id' => ['nullable', 'integer', 'exists:umkms,id'],
         ]);
+
+        $origin = isset($data['umkm_id'])
+            ? $this->locations->umkmCoordinates(\App\Models\Umkm::findOrFail($data['umkm_id']))
+            : null;
+        $distance = $this->locations->drivingDistanceKm((float) $data['latitude'], (float) $data['longitude'], $origin);
+        $zone = \App\Models\ShippingZone::where('is_active', true)->orderBy('min_distance')->get()
+            ->first(fn ($zone) => $zone->isApplicable($distance));
 
         return response()->json([
             'latitude' => (float) $data['latitude'],
             'longitude' => (float) $data['longitude'],
-            'distance_km' => $this->locations->drivingDistanceKm((float) $data['latitude'], (float) $data['longitude']),
+            'distance_km' => $distance,
+            'zone' => $zone ? $zone->only(['id', 'name', 'shipping_cost']) : null,
         ]);
     }
 
@@ -73,12 +82,13 @@ class DeliveryLocationController extends Controller
      */
     public function locate(Request $request): JsonResponse
     {
-        $request->validate(['address' => 'required|string|max:500'], [
+        $request->validate(['address' => 'required|string|max:500', 'coordinates_only' => ['nullable', 'boolean']], [
             'address.required' => 'Alamat wajib diisi untuk menghitung ongkir.',
         ]);
 
         $location = $this->locations->geocode($request->string('address')->trim());
-        $distanceKm = $this->locations->drivingDistanceKm($location['latitude'], $location['longitude']);
+        $distanceKm = $request->boolean('coordinates_only') ? null
+            : $this->locations->drivingDistanceKm($location['latitude'], $location['longitude']);
 
         return response()->json([
             'address' => $location['label'],

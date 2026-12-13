@@ -5,6 +5,14 @@
         <div class="mb-5 p-4 rounded-2xl bg-sage-50 border border-sage-200 text-sage-800 text-xs font-medium">{{ session('success') }}</div>
     @endif
 
+    <form method="GET" class="mb-4 flex gap-3 text-xs">
+        <input type="hidden" name="tab" value="{{ $tab }}">
+        <select name="umkm_id" aria-label="Filter UMKM" class="rounded-xl border-cream-300">
+            <option value="">Semua UMKM</option>
+            @foreach ($umkms as $umkm)<option value="{{ $umkm->id }}" @selected(request('umkm_id') == $umkm->id)>{{ $umkm->name }}</option>@endforeach
+        </select>
+        <button class="px-4 py-2 rounded-xl bg-cream-200">Terapkan</button>
+    </form>
     {{-- Tabs --}}
     <div class="flex flex-wrap gap-2 mb-6 text-xs">
         @php
@@ -18,7 +26,7 @@
             ];
         @endphp
         @foreach ($tabs as $key => $t)
-            <a href="{{ route('admin.orders.index', ['tab' => $key]) }}"
+            <a href="{{ route('admin.orders.index', ['tab' => $key, 'umkm_id' => request('umkm_id')]) }}"
                class="px-3.5 py-2 rounded-xl font-semibold transition-colors {{ $tab === $key ? 'bg-terracotta text-white' : 'bg-white text-brown-700 border border-cream-200 hover:bg-cream-50' }}">
                 {{ $t['label'] }} ({{ $t['count'] }})
             </a>
@@ -48,6 +56,7 @@
                         <tr class="hover:bg-cream-50/50 transition-colors">
                             <td class="px-4 py-3.5">
                                 <span class="font-serif font-bold text-brown-900">#{{ $order->order_number }}</span>
+                                <p class="text-brown-700 mt-1">UMKM: {{ $order->umkm?->name ?? 'Belum tercatat (pesanan lama)' }}</p>
                                 <p class="text-brown-400 mt-0.5">{{ $order->items->sum('quantity') }} item</p>
                             </td>
                             <td class="px-4 py-3.5">

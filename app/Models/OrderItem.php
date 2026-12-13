@@ -14,6 +14,7 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'product_id',
+        'base_price',
         'product_name', // Snapshot nama produk
         'price',        // Snapshot harga saat pesanan dibuat
         'quantity',
@@ -26,6 +27,7 @@ class OrderItem extends Model
 
     protected $casts = [
         'price'    => 'integer',
+        'base_price' => 'integer',
         'quantity' => 'integer',
         'subtotal' => 'integer',
     ];

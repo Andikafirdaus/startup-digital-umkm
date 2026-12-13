@@ -39,7 +39,9 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                 {{-- Daftar Item --}}
                 <div class="lg:col-span-2 space-y-4">
-                    @foreach ($items as $item)
+                    @foreach ($items->groupBy(fn ($item) => $item->product?->umkm_id ?? 'unavailable') as $groupItems)
+                        <h2 class="font-serif font-bold text-lg text-brown-900">{{ $groupItems->first()->product?->umkmDisplay() ?? 'Produk belum memiliki UMKM' }}</h2>
+                        @foreach ($groupItems as $item)
                         @php
                             $product = $item->product;
                             $maxQty = ($product && $product->isStock()) ? max(1, (int) $product->stock) : 99;
@@ -108,6 +110,8 @@
                                 </form>
                             </div>
                         </div>
+                        @endforeach
+                        <p class="text-sm font-semibold text-right">Subtotal UMKM: Rp{{ number_format($groupItems->sum(fn ($item) => $item->getSubtotal()), 0, ',', '.') }}</p>
                     @endforeach
                 </div>
 
@@ -125,7 +129,7 @@
                             <span class="font-serif font-bold text-lg text-brown-900">Rp{{ number_format($cart->getTotal(), 0, ',', '.') }}</span>
                         </div>
                         <p class="text-[11px] text-brown-400 pt-1">
-                            Ongkos kirim dihitung saat memilih zona pengiriman atau pickup di halaman checkout.
+                            Ongkos kirim dihitung dari setiap UMKM ke alamat Anda saat checkout. Keranjang dari beberapa UMKM akan dipecah menjadi beberapa pesanan, dibayar terpisah.
                         </p>
                     </div>
 

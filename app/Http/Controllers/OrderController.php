@@ -21,7 +21,7 @@ class OrderController extends Controller
     {
         OrderService::expireOverdueOrders();
 
-        $orders = Order::with(['items', 'payment', 'shippingZone'])
+        $orders = Order::with(['items', 'payment', 'shippingZone', 'umkm:id,name,region'])
             ->where('user_id', $request->user()->id)
             ->latest()
             ->paginate(10);
@@ -40,7 +40,7 @@ class OrderController extends Controller
 
         OrderService::expireOverdueOrders();
         $order->refresh();
-        $order->load(['items.product', 'payment', 'shippingZone', 'statusHistories.changedBy']);
+        $order->load(['items.product', 'payment', 'shippingZone', 'statusHistories.changedBy', 'umkm:id,name,region']);
 
         return view('orders.show', compact('order'));
     }

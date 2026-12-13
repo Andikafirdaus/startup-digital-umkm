@@ -17,7 +17,7 @@ class CartController extends Controller
     public function index(Request $request): View
     {
         $cart = Cart::firstOrCreate(['user_id' => $request->user()->id]);
-        $cart->load(['items.product.category']);
+        $cart->load(['items.product.category', 'items.product.umkm:id,name,region']);
 
         return view('cart.index', [
             'cart'  => $cart,

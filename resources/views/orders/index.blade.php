@@ -9,6 +9,9 @@
     </div>
 
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        @if (session('success'))
+            <div class="mb-5 p-4 rounded-2xl bg-sage-50 text-sage-800 text-sm">{{ session('success') }}</div>
+        @endif
         @if ($orders->isEmpty())
             <div class="bg-white rounded-3xl p-12 text-center border border-cream-200 shadow-warm max-w-md mx-auto">
                 <h2 class="font-serif font-bold text-xl text-brown-900 mb-2">Belum Ada Pesanan</h2>
@@ -32,6 +35,10 @@
                                 {{ \App\Services\OrderService::statusLabel($order->status) }}
                             </span>
                         </div>
+                        @if ($order->umkm)
+                            <p class="mb-3 text-xs font-semibold">Dari {{ $order->umkm->name }} - {{ $order->umkm->region }}</p>
+                        @endif
+                        @if ($order->isPickup()) <p class="mb-3 text-xs">{{ $order->delivery_address }}</p> @endif
                         <div class="flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm">
                             <div class="text-brown-600">
                                 <span>{{ $order->items->sum('quantity') }} item</span>

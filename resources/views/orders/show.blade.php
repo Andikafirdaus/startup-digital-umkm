@@ -6,6 +6,7 @@
             <div>
                 <a href="{{ route('orders.index') }}" class="text-xs font-semibold text-terracotta hover:underline">← Kembali ke Riwayat Pesanan</a>
                 <h1 class="font-serif font-bold text-2xl sm:text-3xl text-brown-900 mt-1">Pesanan #{{ $order->order_number }}</h1>
+                @if ($order->umkm)<p class="mt-2 text-sm font-semibold">Dari {{ $order->umkm->name }} - {{ $order->umkm->region }}</p>@endif
                 <p class="text-xs text-brown-500 mt-0.5">Dibuat pada {{ $order->created_at->format('d M Y, H:i') }}</p>
             </div>
             <span class="px-4 py-1.5 rounded-full text-xs font-semibold border {{ \App\Services\OrderService::statusBadgeClass($order->status) }}">

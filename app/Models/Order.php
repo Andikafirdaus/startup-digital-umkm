@@ -94,6 +94,7 @@ class Order extends Model
 
     protected $fillable = [
         'user_id',
+        'umkm_id',
         'order_number',
         'subtotal',
         'delivery_method',
@@ -191,6 +192,11 @@ class Order extends Model
     /**
      * Pesanan dimiliki oleh satu user (pembeli).
      */
+    public function umkm(): BelongsTo
+    {
+        return $this->belongsTo(Umkm::class);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

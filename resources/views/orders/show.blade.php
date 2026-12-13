@@ -152,6 +152,11 @@
                     @endif
                 </section>
 
+                <a href="https://wa.me/{{ \App\Models\StoreSetting::whatsappNumber() }}?text={{ urlencode('Halo admin Toples Lokal, saya mau tanya pesanan ' . $order->order_number) }}" target="_blank" rel="noopener noreferrer"
+                   class="block text-center w-full py-3 px-4 rounded-2xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors">
+                    Tanya admin lewat WhatsApp
+                </a>
+
                 @if (in_array($order->status, [\App\Models\Order::STATUS_AWAITING_CONFIRMATION, \App\Models\Order::STATUS_PENDING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED, \App\Models\Order::STATUS_PAYMENT_REVIEW]))
                     <form method="POST" action="{{ route('orders.cancel', $order) }}"
                           onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?');">

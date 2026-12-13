@@ -65,6 +65,20 @@
                 </div>
 
                 <div>
+                    <x-input-label for="umkm_name" value="Nama UMKM / pembuat" />
+                    <x-text-input id="umkm_name" name="umkm_name" type="text" class="mt-1 block w-full" :value="old('umkm_name')" maxlength="100" placeholder="Contoh: UMKM Bu Tini" />
+                    <p class="text-xs text-brown-500 mt-1">Nama usaha/pembuat kue ini (opsional). Akan ditampilkan di katalog.</p>
+                    <x-input-error :messages="$errors->get('umkm_name')" class="mt-1" />
+                </div>
+
+                <div>
+                    <x-input-label for="umkm_origin" value="Daerah asal" />
+                    <x-text-input id="umkm_origin" name="umkm_origin" type="text" class="mt-1 block w-full" :value="old('umkm_origin')" maxlength="100" placeholder="Contoh: Kabupaten Lebak" />
+                    <p class="text-xs text-brown-500 mt-1">Kota/kabupaten asal pembuat (opsional).</p>
+                    <x-input-error :messages="$errors->get('umkm_origin')" class="mt-1" />
+                </div>
+
+                <div>
                     <x-input-label for="image" value="Foto Produk (Opsional, maks 2MB)" />
                     <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full">
                     <x-input-error :messages="$errors->get('image')" class="mt-1" />

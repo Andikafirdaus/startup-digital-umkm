@@ -19,9 +19,13 @@ class ProductCatalogController extends Controller
             ->whereHas('category', fn ($q) => $q->where('is_active', true))
             ->with('category');
 
-        // Pencarian nama produk
+        // Pencarian nama produk atau nama UMKM pembuat
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $term = '%' . $request->search . '%';
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', $term)
+                    ->orWhere('umkm_name', 'like', $term);
+            });
         }
 
         // Filter berdasarkan kategori

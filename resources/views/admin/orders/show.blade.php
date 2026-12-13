@@ -66,6 +66,19 @@
                 @endif
             </dl>
 
+            @php
+                $buyerWaNumber = \App\Models\StoreSetting::normalizePhoneForWhatsapp($order->recipient_phone)
+                    ?? \App\Models\StoreSetting::normalizePhoneForWhatsapp($order->user?->phone);
+            @endphp
+            @if ($buyerWaNumber)
+                <div class="mt-4">
+                    <a href="https://wa.me/{{ $buyerWaNumber }}?text={{ urlencode('Halo ' . ($order->recipient_name ?: 'kak') . ', ini admin Toples Lokal mau tanya soal pesanan ' . $order->order_number . '.') }}" target="_blank" rel="noopener noreferrer"
+                       class="block text-center w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors">
+                        Hubungi pembeli lewat WhatsApp
+                    </a>
+                </div>
+            @endif
+
             <h3 class="font-serif font-bold text-base text-brown-900 mt-5 mb-3 pt-4 border-t border-cream-100">Rincian Kudapan</h3>
             <div class="space-y-2.5">
                 @foreach ($order->items as $item)

@@ -17,7 +17,7 @@
                        class="w-full sm:w-auto px-7 py-3.5 rounded-2xl font-semibold text-sm bg-terracotta text-white hover:bg-terracotta-dark shadow-warm transition-all">
                         Lihat Katalog Kudapan
                     </a>
-                    <a href="https://wa.me/{{ config('topleslokal.whatsapp') }}"
+                    <a href="https://wa.me/{{ \App\Models\StoreSetting::whatsappNumber() }}"
                        target="_blank" rel="noopener noreferrer"
                        class="w-full sm:w-auto px-6 py-3.5 rounded-2xl font-semibold text-sm bg-sage-50 text-sage-800 hover:bg-sage-100 border border-sage-200 transition-colors inline-flex items-center justify-center gap-2">
                         Pesan via WhatsApp

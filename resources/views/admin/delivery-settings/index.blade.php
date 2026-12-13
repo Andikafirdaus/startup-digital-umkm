@@ -34,6 +34,12 @@
                         <button type="button" id="use-store-gps" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold border border-cream-300 text-brown-700 hover:bg-cream-50">Pakai lokasi perangkat</button>
                     </div>
                 </div>
+                <div>
+                    <label for="store-whatsapp" class="block text-xs font-semibold text-brown-700 mb-1.5">Nomor WhatsApp toko</label>
+                    <input id="store-whatsapp" name="whatsapp_number" type="tel" maxlength="20" value="{{ old('whatsapp_number', $settings?->whatsapp_number ?? '') }}" class="w-full py-2.5 px-4 rounded-xl border-cream-300 text-sm focus:border-terracotta focus:ring focus:ring-terracotta/20" placeholder="Contoh: 081234567890">
+                    <p class="text-xs text-brown-500 mt-1">Nomor ini dipakai tombol WhatsApp di website. Boleh dikosongkan.</p>
+                    @error('whatsapp_number')<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
                 <div id="store-map" class="h-80 rounded-2xl border border-cream-200 overflow-hidden"></div>
                 <p class="text-xs text-brown-500">Geser pin atau klik peta untuk memperbaiki titik toko. Alamat dapat dicari, lalu koordinat akan terisi otomatis.</p>
                 <button type="submit" class="px-5 py-3 rounded-xl text-xs font-semibold bg-terracotta text-white hover:bg-terracotta-dark">Simpan lokasi toko</button>

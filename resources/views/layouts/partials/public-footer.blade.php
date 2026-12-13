@@ -40,7 +40,7 @@
                 <p class="text-xs text-cream-200/80 mb-3">
                     Untuk pertanyaan, pesanan khusus, atau kendala, hubungi kami via WhatsApp:
                 </p>
-                <a href="https://wa.me/{{ config('topleslokal.whatsapp') }}"
+                <a href="https://wa.me/{{ \App\Models\StoreSetting::whatsappNumber() }}"
                    target="_blank"
                    rel="noopener noreferrer"
                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors">

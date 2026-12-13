@@ -26,6 +26,8 @@ class ProductUpdateRequest extends FormRequest
             'is_best_seller'    => ['nullable', 'boolean'],
             'is_recommended'    => ['nullable', 'boolean'],
             'is_active'         => ['nullable', 'boolean'],
+            'umkm_name'         => ['nullable', 'string', 'max:100'],
+            'umkm_origin'       => ['nullable', 'string', 'max:100'],
         ];
     }
 
@@ -47,6 +49,8 @@ class ProductUpdateRequest extends FormRequest
             'image.image'               => 'File harus berupa gambar.',
             'image.mimes'               => 'Format foto harus berupa JPG, JPEG, PNG, atau WEBP.',
             'image.max'                 => 'Ukuran foto maksimal 2 MB.',
+            'umkm_name.max'             => 'Nama UMKM maksimal 100 karakter.',
+            'umkm_origin.max'           => 'Daerah asal maksimal 100 karakter.',
         ];
     }
 }

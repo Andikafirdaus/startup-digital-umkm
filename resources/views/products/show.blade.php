@@ -49,7 +49,10 @@
                 <div class="flex flex-col justify-between">
                     <div>
                         <p class="text-xs font-semibold text-terracotta uppercase tracking-wider mb-2">{{ $product->category->name }}</p>
-                        <h1 class="font-serif font-bold text-3xl sm:text-4xl text-brown-900 mb-4 leading-tight">{{ $product->name }}</h1>
+                        <h1 class="font-serif font-bold text-3xl sm:text-4xl text-brown-900 mb-2 leading-tight">{{ $product->name }}</h1>
+                        @if ($product->umkmDisplay())
+                            <p class="text-sm text-brown-600 mb-4">{{ $product->umkmDisplay() }}</p>
+                        @endif
 
                         <div class="mb-6 pb-6 border-b border-cream-200">
                             <span class="text-xs text-brown-400 block mb-1">Harga</span>
@@ -123,7 +126,7 @@
                                     Masuk untuk Memesan
                                 </a>
                             @endauth
-                            <a href="https://wa.me/{{ config('topleslokal.whatsapp') }}?text={{ urlencode('Halo Toples Lokal, saya tertarik dengan produk: ' . $product->name) }}"
+                            <a href="https://wa.me/{{ \App\Models\StoreSetting::whatsappNumber() }}?text={{ urlencode('Halo Toples Lokal, saya tertarik dengan produk: ' . $product->name) }}"
                                target="_blank" rel="noopener noreferrer"
                                class="py-3.5 px-5 rounded-2xl font-semibold text-sm bg-sage text-white hover:bg-sage-dark shrink-0">
                                 Tanya WA

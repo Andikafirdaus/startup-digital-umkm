@@ -46,6 +46,9 @@
         <h3 class="font-serif font-semibold text-brown-900 text-base line-clamp-1 group-hover:text-terracotta transition-colors">
             <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
         </h3>
+        @if ($product->umkmDisplay())
+            <p class="text-xs text-brown-500 mt-1">{{ $product->umkmDisplay() }}</p>
+        @endif
         <p class="text-xs text-brown-600 line-clamp-2 mt-1 mb-3 flex-grow">{{ $product->description }}</p>
 
         {{-- Info stok / durasi PO --}}

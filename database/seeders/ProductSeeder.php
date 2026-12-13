@@ -44,6 +44,8 @@ class ProductSeeder extends Seeder
                 'sales_type' => Product::SALES_TYPE_STOCK, 'stock' => 10,
                 'preorder_duration' => null,
                 'is_best_seller' => true, 'is_recommended' => true, 'is_active' => true,
+                'umkm_name' => 'UMKM Kue Legit',
+                'umkm_origin' => 'Jawa Barat',
             ],
             [
                 'category_id' => $kueBasahId, 'name' => 'Bolu Kukus Pandan (Dummy)',
@@ -53,6 +55,8 @@ class ProductSeeder extends Seeder
                 'sales_type' => Product::SALES_TYPE_STOCK, 'stock' => 15,
                 'preorder_duration' => null,
                 'is_best_seller' => false, 'is_recommended' => true, 'is_active' => true,
+                'umkm_name' => 'Bola Bakar UMKM',
+                'umkm_origin' => 'Jawa Tengah',
             ],
             [
                 'category_id' => $kueKeringId, 'name' => 'Nastar Keju (Dummy)',
@@ -62,6 +66,8 @@ class ProductSeeder extends Seeder
                 'sales_type' => Product::SALES_TYPE_STOCK, 'stock' => 20,
                 'preorder_duration' => null,
                 'is_best_seller' => true, 'is_recommended' => false, 'is_active' => true,
+                'umkm_name' => 'Kue Nastar Home',
+                'umkm_origin' => 'Jawa Timur',
             ],
             [
                 'category_id' => $kueKeringId, 'name' => 'Kastengel (Dummy)',
@@ -71,6 +77,8 @@ class ProductSeeder extends Seeder
                 'sales_type' => Product::SALES_TYPE_STOCK, 'stock' => 12,
                 'preorder_duration' => null,
                 'is_best_seller' => false, 'is_recommended' => false, 'is_active' => true,
+                'umkm_name' => 'Rumah Kue Keju',
+                'umkm_origin' => 'DIY',
             ],
             [
                 'category_id' => $jajananId, 'name' => 'Klepon (Dummy)',
@@ -80,6 +88,8 @@ class ProductSeeder extends Seeder
                 'sales_type' => Product::SALES_TYPE_STOCK, 'stock' => 30,
                 'preorder_duration' => null,
                 'is_best_seller' => false, 'is_recommended' => true, 'is_active' => true,
+                'umkm_name' => 'Klepon Tradisional',
+                'umkm_origin' => 'Jawa Barat',
             ],
         ];
     }

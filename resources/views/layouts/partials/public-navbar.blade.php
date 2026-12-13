@@ -19,7 +19,7 @@
             </nav>
 
             <div class="hidden md:flex items-center gap-2">
-                <a href="https://wa.me/{{ config('topleslokal.whatsapp') }}" target="_blank" rel="noopener noreferrer"
+                <a href="https://wa.me/{{ \App\Models\StoreSetting::whatsappNumber() }}" target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sage-50 text-sage-700 hover:bg-sage-100 border border-sage-200">
                     WhatsApp
                 </a>

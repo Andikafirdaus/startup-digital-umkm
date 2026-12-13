@@ -32,6 +32,8 @@ class Product extends Model
         'is_best_seller',
         'is_recommended',
         'is_active',
+        'umkm_name',
+        'umkm_origin',
     ];
 
     // -------------------------------------------------------------------------
@@ -64,6 +66,26 @@ class Product extends Model
     public function isPreorder(): bool
     {
         return $this->sales_type === self::SALES_TYPE_PREORDER;
+    }
+
+    /**
+     * Teks asal UMKM untuk ditampilkan, misalnya "Dari Bu Tini - Lebak".
+     * Hanya bagian yang terisi yang ikut. Kembalikan null jika keduanya kosong.
+     */
+    public function umkmDisplay(): ?string
+    {
+        $parts = [];
+        if (! empty(trim((string) $this->umkm_name))) {
+            $parts[] = trim((string) $this->umkm_name);
+        }
+        if (! empty(trim((string) $this->umkm_origin))) {
+            $parts[] = trim((string) $this->umkm_origin);
+        }
+        if ($parts === []) {
+            return null;
+        }
+
+        return 'Dari ' . implode(' - ', $parts);
     }
 
     /**

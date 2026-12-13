@@ -28,6 +28,10 @@ class DeliverySettingsController extends Controller
             'address' => ['required', 'string', 'max:500'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
+            // Nomor WA toko: format Indonesia (08 / 62 / +62, total digit 9-15). Boleh kosong.
+            'whatsapp_number' => ['nullable', 'string', 'max:20', 'regex:/\A(?:08|\+?62)[0-9]{7,13}\z/'],
+        ], [
+            'whatsapp_number.regex' => 'Format nomor WhatsApp tidak valid. Gunakan 08xx, 62xx, atau +62xx (9-15 digit).',
         ]);
 
         $settings = \App\Models\StoreSetting::query()->first();
@@ -38,6 +42,7 @@ class DeliverySettingsController extends Controller
             'address' => $data['address'],
             'latitude' => (float) $data['latitude'],
             'longitude' => (float) $data['longitude'],
+            'whatsapp_number' => ! empty($data['whatsapp_number'] ?? null) ? $data['whatsapp_number'] : null,
         ])->save();
 
         return redirect()->route('admin.delivery-settings.index')

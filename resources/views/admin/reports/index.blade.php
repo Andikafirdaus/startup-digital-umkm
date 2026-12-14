@@ -30,5 +30,6 @@
                 @endforelse
             </tbody>
         </table>
+<p class="px-4 py-3 text-xs text-brown-500">Harga jual = yang dibayar pembeli untuk barang (tanpa ongkir). Harga UMKM = bagian UMKM untuk barang. Pendapatan admin = harga jual − harga UMKM. Bagian UMKM = harga UMKM + ongkir.</p>
     </div>
 </x-admin-layout>

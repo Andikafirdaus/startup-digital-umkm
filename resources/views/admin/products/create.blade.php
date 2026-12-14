@@ -1,5 +1,5 @@
 <x-admin-layout>
-    <x-slot name="header">Tambah Produk Kue</x-slot>
+    <x-slot name="header">Tambah Produk</x-slot>
 
     <div class="max-w-2xl mx-auto">
         <div class="mb-4">
@@ -8,7 +8,7 @@
 
         <div class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
             <h2 class="font-serif font-bold text-xl text-brown-900 mb-1">Tambah Produk Baru</h2>
-            <p class="text-xs text-brown-500 mb-5">Isi data produk kue tradisional yang akan dijual.</p>
+            <p class="text-xs text-brown-500 mb-5">Isi data produk tradisional yang akan dijual.</p>
 
             <form method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data"
                   x-data="{ salesType: '{{ old('sales_type', 'stock') }}' }" class="space-y-4 text-xs">

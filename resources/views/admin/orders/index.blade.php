@@ -17,6 +17,7 @@
     <div class="flex flex-wrap gap-2 mb-6 text-xs">
         @php
             $tabs = [
+                'cancellation_requested' => ['label' => 'Pengajuan pembatalan', 'count' => $counts['cancellation_requested']],
                 'all'                   => ['label' => 'Semua', 'count' => $counts['all']],
                 'pending_payment'       => ['label' => 'Menunggu Bayar', 'count' => $counts['pending_payment']],
                 'awaiting_verification' => ['label' => 'Perlu tindakan', 'count' => $counts['awaiting_verification']],

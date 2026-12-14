@@ -76,7 +76,7 @@
                         </div>
 
                         <div class="mb-8">
-                            <h3 class="font-serif font-semibold text-sm text-brown-900 mb-2">Deskripsi Kue</h3>
+                            <h3 class="font-serif font-semibold text-sm text-brown-900 mb-2">Deskripsi Produk</h3>
                             <div class="text-xs sm:text-sm text-brown-700 leading-relaxed whitespace-pre-line">{{ $product->description }}</div>
                         </div>
                     </div>

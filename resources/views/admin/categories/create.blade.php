@@ -8,7 +8,7 @@
 
         <div class="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-warm">
             <h2 class="font-serif font-bold text-xl text-brown-900 mb-1">Tambah Kategori Baru</h2>
-            <p class="text-xs text-brown-500 mb-6">Buat kategori baru untuk mengelompokkan produk kue.</p>
+            <p class="text-xs text-brown-500 mb-6">Buat kategori baru untuk mengelompokkan produk.</p>
 
             <form method="POST" action="{{ route('admin.categories.store') }}" class="space-y-5">
                 @csrf
@@ -23,7 +23,7 @@
                     <x-input-label for="description" value="Deskripsi (Opsional)" />
                     <textarea id="description" name="description" rows="3"
                               class="mt-1 block w-full rounded-xl border-gray-300 text-xs shadow-sm focus:border-terracotta focus:ring focus:ring-terracotta/20"
-                              placeholder="Penjelasan singkat mengenai kategori kue ini...">{{ old('description') }}</textarea>
+                              placeholder="Penjelasan singkat mengenai kategori kudapan ini...">{{ old('description') }}</textarea>
                     <x-input-error :messages="$errors->get('description')" class="mt-1" />
                 </div>
 

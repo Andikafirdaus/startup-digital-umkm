@@ -59,6 +59,59 @@ class UmkmReportService
             .'Rp'.number_format(abs($balance), 0, ',', '.');
     }
 
+    public function dashboardSummary(): array
+    {
+        $today = now('Asia/Jakarta');
+        $orders = $this->eligible(null, null)->with(['items', 'umkm'])->get();
+        $monthOrders = $orders->filter(fn ($order) => $order->completed_at->format('Y-m') === $today->format('Y-m'));
+        $toUmkm = 0;
+        $toAdmin = 0;
+        foreach ($orders->whereNull('settlement_id')->groupBy('umkm_id') as $group) {
+            $balance = $this->summarize($group)['balance'];
+            $toUmkm += max(0, $balance);
+            $toAdmin += max(0, -$balance);
+        }
+        $topUmkm = $monthOrders->groupBy('umkm_id')->map(fn ($group) => [
+            'name' => $group->first()->umkm?->name,
+            'sales' => $this->summarize($group)['sales'],
+        ])->sortByDesc('sales')->take(5)->values();
+        $products = collect();
+        foreach ($monthOrders as $order) {
+            foreach ($order->items as $item) {
+                $key = json_encode([$order->umkm_id, $item->product_id, $item->product_name]);
+                $row = $products->get($key, ['name' => $item->product_name, 'umkm_name' => $order->umkm?->name, 'quantity' => 0]);
+                $row['quantity'] += $item->quantity;
+                $products->put($key, $row);
+            }
+        }
+        return ['month' => $this->summarize($monthOrders), 'to_umkm' => $toUmkm, 'to_admin' => $toAdmin,
+            'daily' => $this->dailyAmounts($orders, $today->copy()->subDays(29)->toDateString(), $today->toDateString()),
+            'top_umkm' => $topUmkm, 'top_products' => $products->sortByDesc('quantity')->take(5)->values()];
+    }
+
+    public function dailySales(string $start, string $end): array
+    {
+        $orders = $this->eligible($start, $end)->with(['items', 'umkm'])->get();
+        return $this->dailyAmounts($orders, $start, $end);
+    }
+
+    private function dailyAmounts(Collection $orders, string $start, string $end): array
+    {
+        $result = [];
+        for ($day = Carbon::parse($start, 'Asia/Jakarta')->startOfDay(); $day->toDateString() <= $end; $day->addDay()) {
+            $result[$day->toDateString()] = ['sales' => 0, 'admin_income' => 0];
+        }
+        foreach ($orders as $order) {
+            $day = $order->completed_at->copy()->setTimezone('Asia/Jakarta')->toDateString();
+            if (!isset($result[$day])) continue;
+            $amount = $this->amounts($order);
+            $result[$day]['sales'] += $amount['sales'];
+            $result[$day]['admin_income'] += $amount['admin_income'];
+        }
+
+        return $result;
+    }
+
     public function report(?string $start, ?string $end, ?Umkm $umkm = null): array
     {
         $orders = $this->eligible($start, $end)->when($umkm, fn ($q) => $q->where('umkm_id', $umkm->id))

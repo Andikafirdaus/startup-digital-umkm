@@ -29,7 +29,7 @@
                     </li>
                     <li class="flex items-start gap-2">
                         <span class="text-sage-light">✓</span>
-                        <span><strong>Pre-order</strong>: Pesan kue khusus untuk hajatan, rapat, atau acara keluarga.</span>
+                        <span><strong>Pre-order</strong>: Pesan kudapan khusus untuk hajatan, rapat, atau acara keluarga.</span>
                     </li>
                 </ul>
             </div>

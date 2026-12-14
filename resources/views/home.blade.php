@@ -4,7 +4,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="max-w-3xl mx-auto text-center">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-terracotta-100 text-terracotta mb-4 shadow-sm">
-                    Kue Tradisional Rumahan Asli
+                    Kudapan Tradisional Rumahan Asli
                 </span>
                 <h1 class="font-serif font-bold text-4xl sm:text-5xl lg:text-6xl text-brown-900 leading-tight mb-4">
                     Kehangatan Rasa Tradisional di Setiap Gigitan
@@ -32,7 +32,7 @@
         <section class="py-10 border-b border-cream-200 bg-white">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-serif font-bold text-lg text-brown-900">Kategori Kue</h3>
+                    <h3 class="font-serif font-bold text-lg text-brown-900">Kategori Kudapan</h3>
                     <a href="{{ route('products.index') }}" class="text-xs text-terracotta hover:underline font-semibold">Semua →</a>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -81,7 +81,7 @@
                 <div class="flex items-end justify-between mb-8">
                     <div>
                         <span class="text-xs font-semibold text-amber-700 uppercase tracking-wider block mb-1">Paling Banyak Dipesan</span>
-                        <h2 class="font-serif font-bold text-2xl sm:text-3xl text-brown-900">Kue Terlaris (Best Seller)</h2>
+                        <h2 class="font-serif font-bold text-2xl sm:text-3xl text-brown-900">Kudapan Terlaris (Best Seller)</h2>
                     </div>
                     <a href="{{ route('products.index') }}" class="text-xs font-semibold text-terracotta hover:underline">Lihat Semua →</a>
                 </div>
@@ -100,7 +100,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-12">
                 <span class="text-xs font-semibold text-sage-700 uppercase tracking-wider block mb-1">Kemudahan Berbelanja</span>
-                <h2 class="font-serif font-bold text-2xl sm:text-3xl text-brown-900">Cara Mendapatkan Kue</h2>
+                <h2 class="font-serif font-bold text-2xl sm:text-3xl text-brown-900">Cara Mendapatkan Kudapan</h2>
                 <p class="text-xs sm:text-sm text-brown-500 mt-2">Dua pilihan metode pengambilan sesuai kebutuhan Anda.</p>
             </div>
 
@@ -110,7 +110,7 @@
                     <div>
                         <h3 class="font-serif font-bold text-lg text-brown-900 mb-1">Pengantaran (Delivery)</h3>
                         <p class="text-xs text-brown-600 leading-relaxed">
-                            Kue kami antar langsung ke alamat Anda. Biaya ongkir dihitung adil berdasarkan zona jarak tempuh saat checkout (zona 1 sampai 3).
+                            Kudapan kami antar langsung ke alamat Anda. Biaya ongkir dihitung adil berdasarkan zona jarak tempuh saat checkout (zona 1 sampai 3).
                         </p>
                     </div>
                 </div>

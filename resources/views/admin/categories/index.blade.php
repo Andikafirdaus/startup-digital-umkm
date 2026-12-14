@@ -3,7 +3,7 @@
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-            <h2 class="font-serif font-bold text-xl text-brown-900">Daftar Kategori Kue</h2>
+            <h2 class="font-serif font-bold text-xl text-brown-900">Daftar Kategori Kudapan</h2>
             <p class="text-xs text-brown-500 mt-0.5">Kategori yang dinonaktifkan tidak akan muncul di sisi pembeli.</p>
         </div>
         <a href="{{ route('admin.categories.create') }}"

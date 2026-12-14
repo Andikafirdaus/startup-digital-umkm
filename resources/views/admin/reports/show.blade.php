@@ -17,7 +17,7 @@
     <div class="bg-white rounded-3xl border border-cream-200 overflow-x-auto mb-6">
         <table class="w-full text-xs text-left">
             <thead class="bg-cream-50 border-b border-cream-200"><tr>
-                <th class="px-4 py-3">Pesanan</th><th class="px-4 py-3">Selesai</th><th class="px-4 py-3">Metode</th><th class="px-4 py-3">Jual (S)</th><th class="px-4 py-3">UMKM (B)</th><th class="px-4 py-3">Ongkir (E)</th><th class="px-4 py-3">Pendapatan</th><th class="px-4 py-3">Arah uang</th><th class="px-4 py-3">Penyelesaian</th>
+                <th class="px-4 py-3">Pesanan</th><th class="px-4 py-3">Selesai</th><th class="px-4 py-3">Metode</th><th class="px-4 py-3">Harga jual</th><th class="px-4 py-3">Harga UMKM</th><th class="px-4 py-3">Ongkir</th><th class="px-4 py-3">Pendapatan admin</th><th class="px-4 py-3">Arah uang</th><th class="px-4 py-3">Penyelesaian</th>
             </tr></thead>
             <tbody class="divide-y divide-cream-100">
                 @forelse ($report['orders'] as $order)
@@ -38,6 +38,7 @@
                 @endforelse
             </tbody>
         </table>
+<p class="px-4 py-3 text-xs text-brown-500">Harga jual = yang dibayar pembeli untuk barang (tanpa ongkir). Harga UMKM = bagian UMKM untuk barang. Pendapatan admin = harga jual − harga UMKM. Bagian UMKM = harga UMKM + ongkir.</p>
     </div>
     <section class="bg-white rounded-3xl p-5 border border-cream-200">
         <h2 class="font-serif font-bold text-base mb-3">Riwayat penyelesaian</h2>

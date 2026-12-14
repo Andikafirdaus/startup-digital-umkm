@@ -1,5 +1,5 @@
 <x-admin-layout>
-    <x-slot name="header">Ubah Produk Kue</x-slot>
+    <x-slot name="header">Ubah Produk</x-slot>
 
     <div class="max-w-2xl mx-auto">
         <div class="mb-4">
@@ -8,7 +8,7 @@
 
         <div class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
             <h2 class="font-serif font-bold text-xl text-brown-900 mb-1">Ubah: {{ $product->name }}</h2>
-            <p class="text-xs text-brown-500 mb-5">Perbarui informasi produk kue.</p>
+            <p class="text-xs text-brown-500 mb-5">Perbarui informasi produk.</p>
 
             <form method="POST" action="{{ route('admin.products.update', $product) }}" enctype="multipart/form-data"
                   x-data="{ salesType: '{{ old('sales_type', $product->sales_type) }}' }" class="space-y-4 text-xs">

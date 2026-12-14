@@ -3,8 +3,8 @@
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-            <h2 class="font-serif font-bold text-xl text-brown-900">Daftar Produk Kue</h2>
-            <p class="text-xs text-brown-500 mt-0.5">Kelola informasi produk kue, harga, stok, dan jenis penjualan.</p>
+            <h2 class="font-serif font-bold text-xl text-brown-900">Daftar Produk</h2>
+            <p class="text-xs text-brown-500 mt-0.5">Kelola informasi produk, harga, stok, dan jenis penjualan.</p>
         </div>
         <a href="{{ route('admin.products.create') }}" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-terracotta text-white hover:bg-terracotta-dark shadow-sm">
             + Tambah Produk
@@ -19,7 +19,7 @@
     @endif
     {{-- Filter --}}
     <form method="GET" action="{{ route('admin.products.index') }}" class="bg-white rounded-2xl p-4 border border-cream-200 shadow-warm mb-6 grid grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
-        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kue..." class="rounded-xl border-gray-300 col-span-2 lg:col-span-1">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kudapan..." class="rounded-xl border-gray-300 col-span-2 lg:col-span-1">
         <select name="category_id" class="rounded-xl border-gray-300">
             <option value="">Semua Kategori</option>
             @foreach ($categories as $cat)

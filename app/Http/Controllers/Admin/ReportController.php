@@ -59,14 +59,14 @@ class ReportController extends Controller
         return response()->streamDownload(function () use ($report) {
             $output = fopen('php://output', 'w');
             fwrite($output, "\xEF\xBB\xBF");
-            fputcsv($output, ['UMKM', 'Pesanan', 'Transfer', 'COD', 'Penjualan', 'Bagian UMKM', 'Pendapatan admin', 'Saldo', 'Arah', 'Sudah diselesaikan', 'Sisa belum diselesaikan'], ',', '"', '');
+            fputcsv($output, ['UMKM', 'Pesanan', 'Transfer', 'COD', 'Penjualan', 'Bagian UMKM', 'Pendapatan admin', 'Saldo', 'Arah', 'Sudah diselesaikan', 'Sisa belum diselesaikan'], ';', '"', '');
             foreach ($report['rows'] as $row) {
                 $name = $row['umkm']->name;
                 if (preg_match('/^[=+\-@]/u', $name)) $name = "'".$name;
                 $sum = $row['total'];
                 fputcsv($output, [$name, $sum['orders_count'], $sum['transfer_count'], $sum['cod_count'],
                     $sum['sales'], $sum['umkm_share'], $sum['admin_income'], $sum['balance'],
-                    UmkmReportService::balanceLabel($sum['balance']), $row['settled']['balance'], $row['unsettled']['balance']], ',', '"', '');
+                    UmkmReportService::balanceLabel($sum['balance']), $row['settled']['balance'], $row['unsettled']['balance']], ';', '"', '');
             }
             fclose($output);
         }, 'laporan-umkm-'.$period['start'].'-'.$period['end'].'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

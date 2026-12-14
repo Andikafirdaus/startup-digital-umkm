@@ -34,6 +34,8 @@ class OrderController extends Controller
                 Order::STATUS_PAYMENT_REVIEW,
                 Order::STATUS_PAYMENT_REJECTED,
             ]);
+        } elseif ($tab === 'cancellation_requested') {
+            $filteredQuery->where('status', Order::STATUS_CANCELLATION_REQUESTED);
         } elseif ($tab === 'processing') {
             $filteredQuery->whereIn('status', [
                 Order::STATUS_PROCESSING,
@@ -61,6 +63,7 @@ class OrderController extends Controller
 
         $counts = [
             'all' => Order::count(),
+            'cancellation_requested' => Order::where('status', Order::STATUS_CANCELLATION_REQUESTED)->count(),
             'pending_payment' => Order::where('status', Order::STATUS_PENDING_PAYMENT)->count(),
             'awaiting_verification' => Order::whereIn('status', [Order::STATUS_AWAITING_CONFIRMATION, Order::STATUS_PAYMENT_REVIEW, Order::STATUS_PAYMENT_REJECTED])->count(),
             'processing' => Order::whereIn('status', [Order::STATUS_PROCESSING, Order::STATUS_CONFIRMED, Order::STATUS_PAYMENT_VERIFIED])->count(),

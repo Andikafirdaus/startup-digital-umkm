@@ -1,0 +1,60 @@
+<h2 class="font-serif font-bold text-lg mb-3">Perlu tindakan</h2>
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    @foreach ($actionItems as $action)
+        <a href="{{ $action['link'] }}" class="rounded-2xl p-5 border {{ $action['count'] > 0 ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-cream-200' }}">
+            <p class="text-xs">{{ $action['label'] }}</p><p class="text-3xl font-bold mt-2">{{ $action['count'] }}</p>
+        </a>
+    @endforeach
+</div>
+<h2 class="font-serif font-bold text-lg mb-3">Ringkasan bulan ini</h2>
+<div class="grid sm:grid-cols-3 gap-4 mb-6">
+    @foreach ([['Total penjualan (harga jual)', 'Rp'.number_format($dashboard['month']['sales'], 0, ',', '.')], ['Pendapatan admin', 'Rp'.number_format($dashboard['month']['admin_income'], 0, ',', '.')], ['Jumlah pesanan selesai', $dashboard['month']['orders_count']]] as $card)
+        <div class="bg-white rounded-2xl p-5 border border-cream-200"><p class="text-xs">{{ $card[0] }}</p><p class="text-xl font-bold mt-2">{{ $card[1] }}</p></div>
+    @endforeach
+</div>
+<section class="bg-white rounded-3xl p-6 border border-cream-200 mb-6">
+    <h2 class="font-serif font-bold mb-3">Saldo belum diselesaikan</h2>
+    <div class="grid sm:grid-cols-2 gap-4 text-sm">
+        <p>Admin harus bayar ke UMKM <strong>Rp{{ number_format($dashboard['to_umkm'], 0, ',', '.') }}</strong></p>
+        <p>UMKM harus setor ke admin <strong>Rp{{ number_format($dashboard['to_admin'], 0, ',', '.') }}</strong></p>
+    </div>
+    <a href="{{ route('admin.reports.index') }}" class="text-xs text-terracotta inline-block mt-3">Lihat Laporan</a>
+</section>
+<section class="bg-white rounded-3xl p-6 border border-cream-200 mb-6">
+    <h2 class="font-serif font-bold mb-4">Penjualan 30 hari terakhir</h2>
+    @if (array_sum(array_column($dashboard['daily'], 'sales')) === 0)
+        <p class="text-sm text-brown-500">Belum ada penjualan selesai dalam 30 hari terakhir.</p>
+    @else
+        @php $maxSales = max(1, max(array_column($dashboard['daily'], 'sales'))); @endphp
+        <svg viewBox="0 0 640 230" role="img" aria-label="Grafik harga jual per hari selama 30 hari terakhir" class="w-full h-auto">
+            <line x1="10" y1="200" x2="630" y2="200" stroke="#bca58b" />
+            @foreach ($dashboard['daily'] as $date => $amount)
+                @php $height = $amount['sales'] / $maxSales * 180; $x = 12 + $loop->index * 21; @endphp
+                <rect x="{{ $x }}" y="{{ 200 - $height }}" width="15" height="{{ $height }}" fill="#b7654b"><title>{{ $date }}: Rp{{ number_format($amount['sales'], 0, ',', '.') }}</title></rect>
+                @if ($loop->index % 5 === 0 || $loop->last)
+                    <text x="{{ $x + 7 }}" y="220" text-anchor="middle" font-size="10">{{ substr($date, 8, 2) }}/{{ substr($date, 5, 2) }}</text>
+                @endif
+            @endforeach
+        </svg>
+    @endif
+</section>
+<div class="grid lg:grid-cols-2 gap-6 mb-6">
+    <section class="bg-white rounded-3xl p-6 border border-cream-200">
+        <h2 class="font-serif font-bold mb-4">Penjualan per UMKM bulan ini</h2>
+        @forelse ($dashboard['top_umkm'] as $row)
+            <div class="mb-4 text-xs"><p class="flex justify-between mb-2"><span>{{ $row['name'] }}</span><strong>Rp{{ number_format($row['sales'], 0, ',', '.') }}</strong></p>
+                <div class="bg-cream-100 rounded-full h-3"><div class="bg-terracotta rounded-full h-3" style="width: {{ $row['sales'] / max(1, $dashboard['top_umkm']->max('sales')) * 100 }}%"></div></div>
+            </div>
+        @empty
+            <p class="text-sm text-brown-500">Belum ada penjualan selesai bulan ini</p>
+        @endforelse
+    </section>
+    <section class="bg-white rounded-3xl p-6 border border-cream-200">
+        <h2 class="font-serif font-bold mb-4">Produk terlaris bulan ini</h2>
+        @forelse ($dashboard['top_products'] as $row)
+            <div class="flex justify-between gap-3 py-2 text-xs"><div><p>{{ $row['name'] }}</p><p class="text-brown-500">{{ $row['umkm_name'] }}</p></div><strong>{{ $row['quantity'] }} terjual</strong></div>
+        @empty
+            <p class="text-sm text-brown-500">Belum ada penjualan selesai bulan ini</p>
+        @endforelse
+    </section>
+</div>

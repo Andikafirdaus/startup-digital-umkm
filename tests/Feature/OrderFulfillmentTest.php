@@ -133,7 +133,7 @@ class OrderFulfillmentTest extends TestCase
             $this->assertStringContainsString($text, $message);
         }
         $this->assertStringNotContainsString('Alamat penerima khusus', $message);
-        $this->assertStringNotContainsString('Catatan khusus pembeli', $message);
+        $this->assertStringContainsString('Catatan khusus pembeli', $message);
         $delivery = $this->order('cod');
         $this->assertStringContainsString('TAGIH tunai ke pembeli sebesar Rp49.000; setor selisih mark-up Rp4.000', UmkmOrderMessage::make($delivery));
     }

@@ -73,6 +73,8 @@ class OrderService
                 throw new \RuntimeException("Perpindahan status dari '{$order->status}' ke '{$to}' tidak diizinkan.");
             }
 
+            $from = $order->status;
+
             // 3. Efek samping sebelum update
             $paymentUpdates = [];
             $stockRestore = false;
@@ -125,6 +127,24 @@ class OrderService
                 'note' => $note,
                 'changed_by' => $userId,
             ]);
+
+            if ($to === Order::STATUS_CONFIRMED && in_array($from, [
+                Order::STATUS_AWAITING_CONFIRMATION,
+                Order::STATUS_PAYMENT_REVIEW,
+                Order::STATUS_PAYMENT_VERIFIED,
+            ], true)) {
+                DB::afterCommit(function () use ($order) {
+                    try {
+                        $order->load('umkm');
+                        $email = $order->umkm?->email;
+                        if ($email && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                            \Illuminate\Support\Facades\Mail::to($email)->send(new \App\Mail\OrderConfirmedUmkmMail($order));
+                        }
+                    } catch (\Throwable $exception) {
+                        report($exception);
+                    }
+                });
+            }
         });
     }
 

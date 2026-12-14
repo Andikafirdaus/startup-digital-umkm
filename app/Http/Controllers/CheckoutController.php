@@ -217,6 +217,24 @@ class CheckoutController extends Controller
             }
         }
 
+        DB::afterCommit(function () use ($orders) {
+            try {
+                $admins = \App\Models\User::where('role', \App\Models\User::ROLE_ADMIN)
+                    ->whereNotNull('email')->where('email', '!=', '')->get();
+                foreach ($orders as $order) {
+                    foreach ($admins as $admin) {
+                        try {
+                            \Illuminate\Support\Facades\Mail::to($admin->email)->send(new \App\Mail\NewOrderAdminMail($order));
+                        } catch (\Throwable $exception) {
+                            report($exception);
+                        }
+                    }
+                }
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        });
+
         if ($orders->count() > 1) {
             return redirect()->route('orders.index')->with('success', 'Pesananmu dipisah menjadi '.$orders->count().' pesanan karena berasal dari UMKM berbeda. Bayar tiap pesanan secara terpisah.');
         }

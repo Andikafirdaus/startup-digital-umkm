@@ -1,6 +1,13 @@
 @if ($order->canForwardToUmkm())
     <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm space-y-3">
         <h3 class="font-serif font-bold text-base text-brown-900">Teruskan ke UMKM</h3>
+        <p class="text-xs text-brown-500">
+            @if ($order->umkm?->email && filter_var($order->umkm->email, FILTER_VALIDATE_EMAIL))
+                Email otomatis terkirim ke {{ $order->umkm->email }}
+            @else
+                UMKM belum punya email: teruskan lewat WhatsApp.
+            @endif
+        </p>
         @php
             $umkmNumber = \App\Models\StoreSetting::normalizePhoneForWhatsapp($order->umkm?->whatsapp);
             $umkmMessage = \App\Support\UmkmOrderMessage::make($order);

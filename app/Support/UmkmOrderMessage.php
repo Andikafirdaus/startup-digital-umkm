@@ -21,8 +21,8 @@ class UmkmOrderMessage
         $lines[] = 'No. HP penerima: '.$order->recipient_phone;
         if ($order->isDelivery()) {
             $lines[] = 'Alamat pengiriman: '.$order->delivery_address;
-            $lines[] = 'Catatan pembeli: '.($order->notes ?: 'Tidak ada');
         }
+        $lines[] = 'Catatan pembeli: '.($order->notes ?: 'Tidak ada');
         if ($order->isCod()) {
             $lines[] = 'Pembayaran COD: TAGIH tunai ke pembeli sebesar '.$rupiah($order->getTotal()).'; setor selisih mark-up '.$rupiah(max(0, $sellingTotal - $baseTotal)).' ke admin (tidak termasuk ongkir).';
         } else {

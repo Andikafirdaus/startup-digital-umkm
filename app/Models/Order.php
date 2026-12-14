@@ -128,6 +128,7 @@ class Order extends Model
         'confirmed_at',
         'completed_at',
         'cancelled_at',
+        'settlement_id',
     ];
 
     // -------------------------------------------------------------------------
@@ -208,6 +209,11 @@ class Order extends Model
     public function umkm(): BelongsTo
     {
         return $this->belongsTo(Umkm::class);
+    }
+
+    public function settlement(): BelongsTo
+    {
+        return $this->belongsTo(UmkmSettlement::class, 'settlement_id');
     }
 
     public function user(): BelongsTo

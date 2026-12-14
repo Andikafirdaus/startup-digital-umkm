@@ -58,7 +58,10 @@
                class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.delivery-settings.*') ? 'bg-terracotta text-white' : 'text-cream-200/80 hover:bg-brown-800 hover:text-white' }}">
                 Pengiriman & Lokasi Toko
             </a>
-            <span class="flex justify-between px-3 py-2 text-cream-200/40"><span>Laporan</span><span class="text-[9px] bg-brown-800 px-1 rounded">T7</span></span>
+            <a href="{{ route('admin.reports.index') }}"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-colors {{ request()->routeIs('admin.reports.*') ? 'bg-terracotta text-white' : 'text-cream-200/80 hover:bg-brown-800 hover:text-white' }}">
+                Laporan
+            </a>
         </nav>
 
         <div class="p-4 border-t border-brown-800 space-y-2 text-xs">

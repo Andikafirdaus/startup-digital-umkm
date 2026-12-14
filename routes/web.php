@@ -100,6 +100,13 @@ Route::prefix('admin')
             ->name('products.toggle-status');
         Route::resource('products', AdminProductController::class)->except(['show', 'destroy']);
 
+        Route::prefix('laporan')->name('reports.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('index');
+            Route::get('/export', [\App\Http\Controllers\Admin\ReportController::class, 'export'])->name('export');
+            Route::get('/umkm/{umkm}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])->name('show');
+            Route::post('/umkm/{umkm}', [\App\Http\Controllers\Admin\ReportController::class, 'settle'])->name('settle');
+        });
+
         // Kelola Pesanan & Verifikasi Pembayaran (Fitur 5)
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');

@@ -29,6 +29,11 @@ class Umkm extends Model
         return $this->hasMany(Product::class);
     }
 
+    public function settlements(): HasMany
+    {
+        return $this->hasMany(UmkmSettlement::class);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

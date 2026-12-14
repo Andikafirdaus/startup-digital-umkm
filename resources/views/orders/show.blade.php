@@ -23,6 +23,16 @@
             <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium">{{ session('error') }}</div>
         @endif
 
+        @if ($order->wasCancelledByAdmin())
+            <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-sm">
+                <p>Pesanan dibatalkan oleh admin: {{ $order->cancellation_reason }}</p>
+                @if ($order->isTransfer() && $order->payment?->isVerified())
+                    <p>Dana akan dikembalikan penuh termasuk ongkir. Ajukan pengembalian dana di bawah.</p>
+                @elseif ($order->isCod())
+                    <p>Tidak ada pembayaran yang perlu dikembalikan.</p>
+                @endif
+            </div>
+        @endif
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             {{-- Kolom Kiri --}}
             <div class="lg:col-span-2 space-y-6">
@@ -34,7 +44,7 @@
                             <div class="flex justify-between items-center text-sm gap-4">
                                 <div>
                                     <div class="font-semibold text-brown-900">{{ $item->product_name }}</div>
-                                    <div class="text-xs text-brown-500">{{ $item->quantity }} x Rp{{ number_format($item->price, 0, ',', '.') }}</div>
+                                    <div class="text-xs text-brown-500">{{ $item->quantity }} &times; Rp{{ number_format($item->price, 0, ',', '.') }}</div>
                                 </div>
                                 <div class="font-serif font-bold text-brown-900">
                                     Rp{{ number_format($item->subtotal, 0, ',', '.') }}
@@ -104,6 +114,9 @@
                     </p>
 
                     @if ($order->isTransfer())
+                        @if (in_array($order->status, [\App\Models\Order::STATUS_PENDING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED]))
+                            <div class="mb-4"><x-admin-payment-details :amount="$order->getTotal()" /></div>
+                        @endif
                         @if ($order->payment_deadline && in_array($order->status, [\App\Models\Order::STATUS_PENDING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED]))
                             <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs mb-4">
                                 Batas bayar: <strong>{{ $order->payment_deadline->format('d M Y, H:i') }}</strong>
@@ -153,6 +166,12 @@
                     @endif
                 </section>
 
+                @if (in_array($order->status, [\App\Models\Order::STATUS_READY_FOR_PICKUP, \App\Models\Order::STATUS_READY_FOR_DELIVERY]))
+                    <form method="POST" action="{{ route('orders.received', $order) }}" onsubmit="return confirm('Pesanan sudah diterima dengan baik?');">
+                        @csrf
+                        <button class="w-full py-3 px-4 rounded-2xl bg-sage text-white text-xs font-semibold">Pesanan sudah saya terima</button>
+                    </form>
+                @endif
                 <a href="https://wa.me/{{ \App\Models\StoreSetting::whatsappNumber() }}?text={{ urlencode('Halo admin Toples Lokal, saya mau tanya pesanan ' . $order->order_number) }}" target="_blank" rel="noopener noreferrer"
                    class="block text-center w-full py-3 px-4 rounded-2xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors">
                     Tanya admin lewat WhatsApp

@@ -92,8 +92,8 @@
                     <div class="flex justify-between items-center text-xs">
                         <div>
                             <span class="font-semibold text-brown-900">{{ $item->product_name }}</span>
-                            <span class="text-brown-400 ml-1.5">{{ $item->quantity }}x</span>
-                            <p class="mt-1 text-brown-600">Harga UMKM: Rp{{ number_format($item->base_price, 0, ',', '.') }} / buah ? Bagian UMKM: Rp{{ number_format($item->base_price * $item->quantity, 0, ',', '.') }}</p>
+                            <span class="text-brown-400 ml-1.5">{{ $item->quantity }} &times;</span>
+                            <p class="mt-1 text-brown-600">Harga UMKM: Rp{{ number_format($item->base_price, 0, ',', '.') }} / buah | Bagian UMKM: Rp{{ number_format($item->base_price * $item->quantity, 0, ',', '.') }}</p>
                         </div>
                         <span class="font-semibold">Rp{{ number_format($item->subtotal, 0, ',', '.') }}</span>
                     </div>
@@ -108,6 +108,7 @@
 
         {{-- Pembayaran & Aksi --}}
         <div class="space-y-6">
+            @include('admin.orders.umkm-actions')
             <div class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
                 <h3 class="font-serif font-bold text-base text-brown-900 mb-3">Pembayaran ({{ $order->isCod() ? 'COD' : 'Transfer / QRIS' }})</h3>
 
@@ -117,6 +118,8 @@
                         <p class="mt-3 text-xs font-medium text-sage-800 bg-sage-50 border border-sage-200 rounded-xl p-2.5">COD diterima &amp; pesanan selesai.</p>
                     @endif
                 @else
+                    <p class="text-xs text-brown-600 mb-2">Status pembayaran: {{ $order->payment ? \App\Models\Payment::statusLabel($order->payment->status) : 'Belum ada data pembayaran' }}</p>
+                    <p class="text-xs text-brown-600 mb-3">Nominal pembayaran: Rp{{ number_format($order->payment?->amount ?? $order->getTotal(), 0, ',', '.') }}</p>
                     @if ($order->payment?->proof_file)
                         <div class="p-3 rounded-xl bg-cream-50 border border-cream-200 mb-3 text-xs">
                             <p class="font-semibold text-brown-800">Bukti Pembayaran Terunggah</p>

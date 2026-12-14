@@ -57,6 +57,9 @@
                             <td class="px-4 py-3.5">
                                 <span class="font-serif font-bold text-brown-900">#{{ $order->order_number }}</span>
                                 <p class="text-brown-700 mt-1">UMKM: {{ $order->umkm?->name ?? 'Belum tercatat (pesanan lama)' }}</p>
+                                @if ($order->status === \App\Models\Order::STATUS_CONFIRMED && ! $order->forwarded_at)
+                                    <p class="text-amber-800 mt-1 font-semibold">Belum diteruskan</p>
+                                @endif
                                 <p class="text-brown-400 mt-0.5">{{ $order->items->sum('quantity') }} item</p>
                             </td>
                             <td class="px-4 py-3.5">

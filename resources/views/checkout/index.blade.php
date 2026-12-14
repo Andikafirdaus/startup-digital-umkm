@@ -123,7 +123,7 @@
                                    class="mt-1 w-4 h-4 text-terracotta focus:ring-terracotta border-cream-300">
                             <div>
                                 <span class="font-semibold text-sm text-brown-900">Transfer Bank / QRIS</span>
-                                <p class="text-xs text-brown-500 mt-0.5">Upload bukti pembayaran setelah checkout. Otomatis batal jika melewati 24 jam.</p>
+                                <p class="text-xs text-brown-500 mt-0.5">Rekening dan QRIS pembayaran akan ditampilkan di halaman pesanan setelah pesanan dibuat.</p>
                             </div>
                         </label>
                         <label class="flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-colors"

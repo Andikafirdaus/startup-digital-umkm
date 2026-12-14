@@ -2,6 +2,7 @@
     <x-slot name="header">Pengiriman & Lokasi Toko</x-slot>
 
     <div class="space-y-6">
+        @include('admin.delivery-settings.payment-form')
         <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
             <h2 class="font-serif font-bold text-lg text-brown-900">Persentase mark up harga</h2>
             <p class="text-xs text-brown-500 mt-1">Harga jual = harga UMKM + persentase ini</p>

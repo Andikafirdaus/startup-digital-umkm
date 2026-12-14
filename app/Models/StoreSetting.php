@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Schema;
 
 class StoreSetting extends Model
 {
-    protected $fillable = ['address', 'latitude', 'longitude', 'whatsapp_number', 'markup_percent'];
+    protected $fillable = ['address', 'latitude', 'longitude', 'whatsapp_number', 'markup_percent',
+        'payment_bank_name', 'payment_account_name', 'payment_account_number', 'payment_qris_path'];
 
     protected $casts = [
         'markup_percent' => 'decimal:2',

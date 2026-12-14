@@ -198,6 +198,49 @@ class OrderController extends Controller
      * B4: hanya terima processing, ready_for_delivery (dipetakan ke ready_for_pickup bila pickup),
      *      dan completed. Validasi lewat canTransitionTo.
      */
+    public function markForwarded(Request $request, Order $order): RedirectResponse
+    {
+        try {
+            DB::transaction(function () use ($order) {
+                $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+                if (! $locked->canForwardToUmkm() || ! $locked->umkm) {
+                    throw new \RuntimeException('Pesanan belum dapat diteruskan atau statusnya sudah berubah.');
+                }
+                if (! $locked->forwarded_at) {
+                    $locked->update(['forwarded_at' => now()]);
+                }
+            });
+        } catch (\RuntimeException $exception) {
+            return back()->with('error', 'Pesanan belum dapat diteruskan atau statusnya sudah berubah.');
+        }
+
+        return back()->with('success', 'Pesanan ditandai sudah diteruskan ke UMKM.');
+    }
+
+    public function cancel(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate(['cancellation_reason' => ['required', 'string', 'min:5', 'max:300']], [
+            'cancellation_reason.required' => 'Alasan pembatalan wajib diisi.',
+            'cancellation_reason.min' => 'Alasan pembatalan minimal 5 karakter.',
+            'cancellation_reason.max' => 'Alasan pembatalan maksimal 300 karakter.',
+        ]);
+        try {
+            DB::transaction(function () use ($order, $request, $data) {
+                $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+                if (! $locked->canForwardToUmkm()) {
+                    throw new \RuntimeException('Pesanan pada status ini tidak dapat dibatalkan admin.');
+                }
+                $reason = $data['cancellation_reason'];
+                OrderService::transition($locked, Order::STATUS_CANCELLED, 'Dibatalkan admin: '.$reason,
+                    $request->user()->id, ['cancelled_at' => now(), 'cancellation_reason' => $reason, 'admin_note' => $reason]);
+            });
+        } catch (\RuntimeException $exception) {
+            return back()->with('error', 'Pesanan tidak dapat dibatalkan pada status saat ini. Silakan muat ulang halaman.');
+        }
+
+        return back()->with('success', 'Pesanan dibatalkan. Stok sudah dikembalikan.');
+    }
+
     public function updateStatus(Request $request, Order $order): RedirectResponse
     {
         $validated = $request->validate([

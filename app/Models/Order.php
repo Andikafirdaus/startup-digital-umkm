@@ -50,10 +50,10 @@ class Order extends Model
         self::STATUS_PAYMENT_REVIEW => [self::STATUS_CONFIRMED, self::STATUS_PAYMENT_REJECTED, self::STATUS_CANCELLED],
         self::STATUS_PAYMENT_REJECTED => [self::STATUS_PAYMENT_REVIEW, self::STATUS_CANCELLED, self::STATUS_EXPIRED],
         self::STATUS_PAYMENT_VERIFIED => [self::STATUS_CONFIRMED, self::STATUS_PROCESSING],
-        self::STATUS_CONFIRMED => [self::STATUS_PROCESSING, self::STATUS_CANCELLATION_REQUESTED],
-        self::STATUS_PROCESSING => [self::STATUS_READY_FOR_PICKUP, self::STATUS_READY_FOR_DELIVERY, self::STATUS_CANCELLATION_REQUESTED],
-        self::STATUS_READY_FOR_PICKUP => [self::STATUS_COMPLETED, self::STATUS_CANCELLATION_REQUESTED],
-        self::STATUS_READY_FOR_DELIVERY => [self::STATUS_COMPLETED, self::STATUS_CANCELLATION_REQUESTED],
+        self::STATUS_CONFIRMED => [self::STATUS_PROCESSING, self::STATUS_CANCELLATION_REQUESTED, self::STATUS_CANCELLED],
+        self::STATUS_PROCESSING => [self::STATUS_READY_FOR_PICKUP, self::STATUS_READY_FOR_DELIVERY, self::STATUS_CANCELLATION_REQUESTED, self::STATUS_CANCELLED],
+        self::STATUS_READY_FOR_PICKUP => [self::STATUS_COMPLETED, self::STATUS_CANCELLATION_REQUESTED, self::STATUS_CANCELLED],
+        self::STATUS_READY_FOR_DELIVERY => [self::STATUS_COMPLETED, self::STATUS_CANCELLATION_REQUESTED, self::STATUS_CANCELLED],
         self::STATUS_CANCELLATION_REQUESTED => [
             self::STATUS_CANCELLED,
             // Kembali ke status sebelumnya saat admin menolak pengajuan batal
@@ -71,6 +71,17 @@ class Order extends Model
     /**
      * Cek apakah perpindahan dari status saat ini ke $to diizinkan.
      */
+    public function canForwardToUmkm(): bool
+    {
+        return in_array($this->status, [self::STATUS_CONFIRMED, self::STATUS_PROCESSING, self::STATUS_READY_FOR_PICKUP, self::STATUS_READY_FOR_DELIVERY], true);
+    }
+
+    public function wasCancelledByAdmin(): bool
+    {
+        return $this->status === self::STATUS_CANCELLED && $this->statusHistories()
+            ->where('status', self::STATUS_CANCELLED)->where('note', 'like', 'Dibatalkan admin: %')->exists();
+    }
+
     public function canTransitionTo(string $to): bool
     {
         $allowed = self::TRANSITIONS[$this->status] ?? [];
@@ -113,6 +124,7 @@ class Order extends Model
         'cancellation_reason',
         'admin_note',
         'notes',
+        'forwarded_at',
         'confirmed_at',
         'completed_at',
         'cancelled_at',
@@ -127,6 +139,7 @@ class Order extends Model
         'distance' => 'decimal:1',
         'shipping_cost' => 'integer',
         'payment_deadline' => 'datetime',
+        'forwarded_at' => 'datetime',
         'confirmed_at' => 'datetime',
         'completed_at' => 'datetime',
         'cancelled_at' => 'datetime',

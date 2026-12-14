@@ -56,6 +56,7 @@ Route::middleware('auth')->group(function () {
     // Riwayat & Status Pesanan (Fitur 4)
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/received', [OrderController::class, 'received'])->name('orders.received');
     Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('orders.upload-proof');
     Route::get('/orders/{order}/proof', [OrderController::class, 'proof'])->name('orders.proof');
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
@@ -103,11 +104,14 @@ Route::prefix('admin')
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::get('/orders/{order}/proof', [AdminOrderController::class, 'proof'])->name('orders.proof');
+        Route::post('/orders/{order}/forwarded', [AdminOrderController::class, 'markForwarded'])->name('orders.forwarded');
+        Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
         Route::post('/orders/{order}/payment', [AdminOrderController::class, 'updatePayment'])->name('orders.payment');
         Route::post('/orders/{order}/cancellation', [AdminOrderController::class, 'handleCancellation'])->name('orders.cancellation');
         Route::post('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
         Route::post('/orders/{order}/cod-confirmation', [AdminOrderController::class, 'codConfirmation'])->name('orders.cod-confirmation');
 
+        Route::patch('/delivery-settings/payment', [DeliverySettingsController::class, 'updatePayment'])->name('delivery-settings.payment');
         Route::patch('/delivery-settings/markup', [DeliverySettingsController::class, 'updateMarkup'])->name('delivery-settings.markup');
 
         // Pengaturan Pengiriman: lokasi toko & zona ongkir

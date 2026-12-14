@@ -22,6 +22,47 @@ class DeliverySettingsController extends Controller
         ]);
     }
 
+    public function updatePayment(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'payment_bank_name' => ['nullable', 'string', 'max:255'],
+            'payment_account_name' => ['nullable', 'string', 'max:255'],
+            'payment_account_number' => ['nullable', 'regex:/\A[0-9]{5,30}\z/'],
+            'payment_qris' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'remove_qris' => ['nullable', 'boolean'],
+        ], [
+            'payment_account_number.regex' => 'Nomor rekening hanya boleh berisi 5–30 angka.',
+            'payment_qris.image' => 'QRIS harus berupa gambar.',
+            'payment_qris.mimes' => 'Gunakan gambar PNG, JPG, JPEG, atau WEBP.',
+            'payment_qris.max' => 'Ukuran gambar QRIS maksimal 2 MB.',
+            '*.max' => 'Isian terlalu panjang.',
+        ]);
+        $newPath = $request->hasFile('payment_qris') ? $request->file('payment_qris')->store('qris', 'public') : null;
+        $oldPath = null;
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($data, $request, $newPath, &$oldPath) {
+                $settings = \App\Models\StoreSetting::query()->lockForUpdate()->first()
+                    ?? \App\Models\StoreSetting::create([]);
+                $settings->fill(collect($data)->only(['payment_bank_name', 'payment_account_name', 'payment_account_number'])->all());
+                if ($newPath || $request->boolean('remove_qris')) {
+                    $oldPath = $settings->payment_qris_path;
+                    $settings->payment_qris_path = $newPath;
+                }
+                $settings->save();
+            });
+        } catch (\Throwable $exception) {
+            if ($newPath) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($newPath);
+            }
+            throw $exception;
+        }
+        if ($oldPath) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($oldPath);
+        }
+
+        return back()->with('success', 'Rekening dan QRIS pembayaran berhasil disimpan.');
+    }
+
     public function updateMarkup(Request $request): RedirectResponse
     {
         $data = $request->validate([

@@ -146,6 +146,25 @@ class OrderController extends Controller
     /**
      * Pembeli membatalkan pesanan (sebelum diproses).
      */
+    public function received(Request $request, Order $order): RedirectResponse
+    {
+        abort_unless($order->user_id === $request->user()->id, 403);
+        try {
+            DB::transaction(function () use ($order, $request) {
+                $locked = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+                if (! in_array($locked->status, [Order::STATUS_READY_FOR_PICKUP, Order::STATUS_READY_FOR_DELIVERY], true)) {
+                    throw new \RuntimeException('Pesanan belum siap diterima atau statusnya sudah berubah. Silakan muat ulang halaman.');
+                }
+                OrderService::transition($locked, Order::STATUS_COMPLETED,
+                    'Pembeli mengonfirmasi pesanan sudah diterima.', $request->user()->id, ['completed_at' => now()]);
+            });
+        } catch (\RuntimeException $exception) {
+            return back()->with('error', 'Pesanan belum siap diterima atau statusnya sudah berubah. Silakan muat ulang halaman.');
+        }
+
+        return back()->with('success', 'Terima kasih! Pesanan ditandai sudah diterima.');
+    }
+
     public function cancel(Request $request, Order $order): RedirectResponse
     {
         if ($order->user_id !== $request->user()->id) {

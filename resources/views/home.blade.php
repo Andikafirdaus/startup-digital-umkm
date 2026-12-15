@@ -128,6 +128,18 @@
         </div>
     </section>
 
+    {{-- Panduan Belanja & Kemitraan UMKM --}}
+    <section class="py-12 sm:py-16 bg-white border-t border-cream-200">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+            <h2 class="font-serif font-bold text-2xl text-brown-900 mb-2">Mulai belanja atau tawarkan produk Anda</h2>
+            <p class="text-sm text-brown-600 mb-5">Pahami alur pemesanan atau ajukan usaha Anda untuk bergabung sebagai mitra UMKM.</p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="{{ route('how-to-order') }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-cream-100 text-terracotta hover:bg-cream-200">Cara Pesan</a>
+                <a href="{{ route('sell-with-us') }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-terracotta text-white hover:bg-terracotta-dark">Jual Produkmu</a>
+            </div>
+        </div>
+    </section>
+
     {{-- Tentang Kami --}}
     <section id="tentang" class="py-16 sm:py-20 bg-cream-50 border-t border-cream-200">
         <div class="max-w-3xl mx-auto px-4 text-center">

@@ -1,92 +1,138 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Toples Lokal
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Toko web kudapan lokal: satu toko, satu admin, dan mitra UMKM tanpa akun login. Pembeli mendaftar atau masuk untuk berbelanja; admin mengelola katalog dan transaksi.
 
-## About Laravel
+## Alur bisnis
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Keranjang dari beberapa UMKM dipecah menjadi satu pesanan per UMKM dan dibayar terpisah. Harga jual berasal dari harga UMKM ditambah mark-up persen global yang diatur admin. Pembeli memilih Delivery atau Ambil di UMKM; ongkir delivery dihitung dari lokasi masing-masing UMKM ke tujuan sesuai jarak rute dan zona layanan.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Pembayaran dilakukan lewat transfer ke rekening/QRIS admin atau COD. Rekening dan QRIS ditampilkan di halaman pesanan setelah pesanan dibuat. Untuk transfer, unggah bukti sebelum batas 24 jam; COD menunggu konfirmasi admin. Admin meneruskan pesanan lewat WhatsApp/email, lalu UMKM menyiapkan dan mengirim langsung ke pembeli atau melayani pengambilan. Admin memperbarui status; pembeli menekan **Pesanan sudah saya terima**.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Admin membayar UMKM setelah pesanan selesai: harga UMKM ditambah ongkir untuk transfer. Untuk COD, UMKM memegang uang tunai dan menyetor selisih mark-up ke admin. Pencairan/penyetoran dicatat melalui laporan UMKM, bukan payment gateway otomatis.
 
-## Learning Laravel
+## Fitur utama
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Katalog publik, pencarian, filter kategori, stok dan pre-order.
+- Keranjang, checkout terpisah per UMKM, riwayat dan status pesanan.
+- Transfer/QRIS dengan unggah bukti, konfirmasi COD, pembatalan dan pengembalian dana.
+- Panel admin untuk kategori, produk, UMKM, pesanan, pembayaran, ongkir, mark-up, rekening/QRIS, serta laporan dan penyelesaian saldo UMKM.
+- Halaman publik `/cara-pesan` (route `how-to-order`) dan `/jual-produkmu` (route `sell-with-us`); katalog di `/produk` (route `products.index`).
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Teknologi dan persyaratan
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Batas versi berikut berasal dari `composer.json` dan `package.json`, bukan klaim versi yang sedang terpasang:
 
-## Agentic Development
+| Teknologi | Batas versi |
+| --- | --- |
+| PHP | `^8.4` (minimal 8.4, di bawah 9) |
+| Laravel | `^13.17` |
+| Laravel Breeze (pengembangan) | `^2.4` |
+| PHPUnit (pengembangan) | `^12.5.12` |
+| Tailwind CSS | `^3.1.0` |
+| Alpine.js | `^3.4.2` |
+| Vite | `^8.0.0` |
+| Leaflet | `^1.9.4` |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Siapkan Git, Composer, Node.js dengan npm, PHP beserta ekstensi Laravel/MySQL, dan MySQL melalui Laragon. Manifest proyek tidak menetapkan versi Node.js; gunakan versi yang kompatibel dengan Vite. Tes memakai SQLite in-memory sehingga ekstensi PDO SQLite juga diperlukan. Folder `storage` dan `bootstrap/cache` harus dapat ditulis.
 
-```bash
-composer require laravel/boost --dev
+## Instalasi Windows + Laragon
 
-php artisan boost:install
+Jalankan dari terminal Laragon/PowerShell. Aktifkan MySQL di Laragon dan pastikan PHP CLI memenuhi persyaratan.
+
+```powershell
+cd C:\laragon\www
+git clone https://github.com/Andikafirdaus/startup-digital-umkm.git toples-lokal
+cd C:\laragon\www\toples-lokal
+composer install
+npm install
+Copy-Item .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buat database MySQL `toples_lokal` melalui pengelola database Laragon. Ubah konfigurasi di `.env` (contoh lokal; sesuaikan kredensial):
 
-## Contributing
+```dotenv
+APP_NAME="Toples Lokal"
+APP_URL=http://localhost:8000
+APP_TIMEZONE=Asia/Jakarta
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=toples_lokal
+DB_USERNAME=root
+DB_PASSWORD=
+MAIL_MAILER=log
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+`.env.example` awalnya memakai SQLite; ubah `DB_CONNECTION` dan aktifkan/isikan kunci MySQL tersebut sebelum migrasi.
 
-## Code of Conduct
+```powershell
+php artisan migrate --seed
+php artisan storage:link
+npm run build
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Buka `http://localhost:8000`. Jika memakai virtual host Laragon, arahkan document root ke `C:\laragon\www\toples-lokal\public` dan sesuaikan `APP_URL` dengan URL yang benar.
 
-## Security Vulnerabilities
+**Tautan storage:** bila `C:\laragon\www\toples-lokal\public\storage` sudah ada tetapi menunjuk proyek lain, periksa targetnya terlebih dahulu. Hapus hanya tautan tersebut (jangan folder target atau isinya), lalu jalankan kembali `php artisan storage:link`. Jangan menghapus direktori biasa tanpa memeriksa isinya. Tautan ini hanya untuk aset publik, bukan bukti pembayaran privat.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Seeder default hanya membuat akun, pengaturan toko, dan zona ongkir; tidak membuat kategori, produk, atau UMKM contoh.
 
-## Persyaratan Sistem
+## Akun demo
 
-**PHP 8.4 atau lebih baru** (composer.json mensyaratkan `^8.4`).
+| Peran | Email | Password awal |
+| --- | --- | --- |
+| Admin | `admin@topleslokal.test` | `admin123dummy` |
+| Pembeli | `pembeli@topleslokal.test` | `pembeli123dummy` |
 
-## Menjalankan Scheduler
+Bersumber dari `AdminSeeder` dan `CustomerSeeder`. Keduanya memakai `firstOrCreate`, sehingga password akun yang sudah ada tidak direset. **Wajib ganti kredensial kedua akun dan hapus/ganti data dummy sebelum produksi.**
 
-Aplikasi ini memiliki scheduler untuk pembatalan otomatis pesanan transfer yang melewati batas pembayaran 24 jam.
+## Scheduler kedaluwarsa pesanan
 
-### Lokal (Laragon)
+`routes/console.php` menjadwalkan `orders:expire-overdue` setiap lima menit. Perintah menangani batas pembayaran transfer dan batas konfirmasi admin pada COD. Untuk pengembangan, jalankan di terminal terpisah:
 
-Jalankan scheduler secara terus-menerus dengan:
-
-```bash
+```powershell
 php artisan schedule:work
 ```
 
-Command akan mengeksekusi `orders:expire-overdue` setiap 5 menit.
+Produksi Linux: pasang cron setiap menit (sesuaikan lokasi PHP dan proyek di server):
 
-### Produksi / Windows
-
-Daftarkan Task Scheduler Windows untuk menjalankan `php artisan schedule:run` setiap menit:
-
-```
-Task Scheduler → Create Task
-  Name: toples-lokal-schedule
-  Trigger: Secara berulang, setiap 1 menit
-  Action: Start a program
-    Program/script: php
-    Arguments: artisan schedule:run
-    Start in: C:\laragon\www\toples-lokal
+```cron
+* * * * * cd /var/www/toples-lokal && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-> Catatan: `schedule:work` (lokal) menjalankan semua command terjadwal secara langsung, sedangkan `schedule:run` (produksi) mengeksekusi command yang dijadwalkan pada menit berjalan.
+Produksi Windows: gunakan Task Scheduler setiap menit, program PHP CLI, argumen `artisan schedule:run`, dan direktori kerja `C:\laragon\www\toples-lokal`. Scheduler harus terus berjalan agar kedaluwarsa otomatis diproses.
 
-## License
+## Email dan zona waktu
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Bawaan `MAIL_MAILER=log`: email ditulis ke `storage/logs/laravel.log` dengan konfigurasi log bawaan, bukan dikirim sungguhan. Untuk pengiriman nyata, gunakan `MAIL_MAILER=smtp`, lalu isi `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, dan `MAIL_FROM_NAME` sesuai penyedia SMTP. Jangan memasukkan kredensial ke repository.
+
+`APP_TIMEZONE` dibaca oleh `config/app.php`; nilai bawaannya `Asia/Jakarta`.
+
+## Peta dan layanan eksternal
+
+Leaflet menampilkan peta dengan tile OpenStreetMap. Nominatim dipakai untuk pencarian alamat/geocoding, OSRM untuk perkiraan jarak rute jalan. Endpoint yang dipakai kode tidak memerlukan API key. Layanan ini memerlukan koneksi internet saat digunakan dan bisa tidak tersedia; pemakaian server publik harus wajar, ikuti kebijakan penyedia, pertahankan atribusi, dan hindari permintaan massal/berulang berlebihan. Jangan menganggap layanan publik memiliki jaminan ketersediaan produksi.
+
+## Tes dan build
+
+```powershell
+php artisan test
+npm run build
+```
+
+`phpunit.xml` menggunakan SQLite in-memory dan `MAIL_MAILER=array`. Tes layanan eksternal harus memakai fake HTTP dan tes email memakai fake/array, bukan internet atau email sungguhan.
+
+## Langkah pertama admin
+
+1. Masuk melalui `/login`, lalu buka `/admin/dashboard`.
+2. Di `/admin/delivery-settings`, isi alamat/titik lokasi toko, nomor WhatsApp, mark-up global, rekening pembayaran dan QRIS; tinjau zona ongkir.
+3. Tambahkan UMKM beserta kontak, lokasi dan rekeningnya melalui `/admin/umkms`.
+4. Tambahkan kategori di `/admin/categories`, lalu produk di `/admin/products` dengan UMKM, harga dasar, foto dan stok yang benar.
+5. Pastikan scheduler berjalan dan konfigurasi email sesuai lingkungan.
+
+## Keamanan singkat
+
+Bukti pembayaran baru disimpan pada disk `local` di `storage/app/private/payment-proofs`, dan diakses lewat route terautentikasi dengan pemeriksaan akses. Jangan memindahkannya ke storage publik. Jangan membagikan `.env`, kredensial SMTP, atau bukti transfer; matikan debug pada produksi (`APP_DEBUG=false`).
+
+Jangan menjalankan skrip unduhan dari internet atau memasang paket di luar kebutuhan proyek. Instalasi di atas memakai dependensi yang sudah dideklarasikan; tidak perlu paket tambahan.

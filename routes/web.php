@@ -29,6 +29,14 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/produk', [ProductCatalogController::class, 'index'])->name('products.index');
 Route::get('/produk/{slug}', [ProductCatalogController::class, 'show'])->name('products.show');
 
+Route::get('/cara-pesan', function () {
+    return view('pages.how-to-order');
+})->name('how-to-order');
+
+Route::get('/jual-produkmu', function () {
+    return view('pages.sell-with-us');
+})->name('sell-with-us');
+
 // Redirect bawaan /dashboard ke beranda untuk pembeli atau ke admin.dashboard untuk admin
 Route::get('/dashboard', function () {
     if (auth()->user()?->isAdmin()) {

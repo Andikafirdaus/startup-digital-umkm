@@ -1,4 +1,4 @@
-<header x-data="{ mobileOpen: false, userOpen: false }" class="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-cream-200">
+<header x-data="{ mobileOpen: false, userOpen: false }" x-on:keydown.escape.window="mobileOpen = false; userOpen = false" class="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-cream-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-20">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
@@ -11,14 +11,15 @@
                 </div>
             </a>
 
-            <nav class="hidden md:flex items-center space-x-1">
+            <nav class="hidden xl:flex items-center space-x-1">
                 <a href="{{ route('home') }}" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('home') ? 'bg-cream-100 text-terracotta font-semibold' : 'text-brown-700 hover:text-terracotta hover:bg-cream-50' }}">Beranda</a>
                 <a href="{{ route('products.index') }}" class="px-4 py-2 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('products.*') ? 'bg-cream-100 text-terracotta font-semibold' : 'text-brown-700 hover:text-terracotta hover:bg-cream-50' }}">Katalog</a>
-                <a href="{{ route('home') }}#tentang" class="px-4 py-2 rounded-xl text-sm font-medium text-brown-700 hover:text-terracotta hover:bg-cream-50">Tentang</a>
-                <a href="{{ route('home') }}#layanan" class="px-4 py-2 rounded-xl text-sm font-medium text-brown-700 hover:text-terracotta hover:bg-cream-50">Layanan</a>
+                <a href="{{ route('how-to-order') }}" @if(request()->routeIs('how-to-order')) aria-current="page" @endif class="px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('how-to-order') ? 'bg-cream-100 text-terracotta font-semibold' : 'text-brown-700 hover:text-terracotta hover:bg-cream-50' }}">Cara Pesan</a>
+                <a href="{{ route('sell-with-us') }}" @if(request()->routeIs('sell-with-us')) aria-current="page" @endif class="px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors {{ request()->routeIs('sell-with-us') ? 'bg-cream-100 text-terracotta font-semibold' : 'text-brown-700 hover:text-terracotta hover:bg-cream-50' }}">Jual Produkmu</a>
+                <a href="{{ route('home') }}#tentang" class="px-3 py-2 rounded-xl text-sm font-medium text-brown-700 hover:text-terracotta hover:bg-cream-50">Tentang</a>
             </nav>
 
-            <div class="hidden md:flex items-center gap-2">
+            <div class="hidden xl:flex items-center gap-2">
                 <a href="https://wa.me/{{ \App\Models\StoreSetting::whatsappNumber() }}" target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sage-50 text-sage-700 hover:bg-sage-100 border border-sage-200">
                     WhatsApp
@@ -68,17 +69,19 @@
                 @endauth
             </div>
 
-            <button @click="mobileOpen = !mobileOpen" class="md:hidden p-2 text-brown-700" aria-label="Menu">
+            <button @click="mobileOpen = !mobileOpen" class="xl:hidden p-2 text-brown-700" aria-label="Menu">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
         </div>
     </div>
-</header>
-    <div x-show="mobileOpen" x-transition class="md:hidden border-t border-cream-200 bg-white px-4 py-3 space-y-2 text-sm">
+    <div x-show="mobileOpen" x-transition class="xl:hidden border-t border-cream-200 bg-white px-4 py-3 space-y-2 text-sm" style="display: none;">
         <a href="{{ route('home') }}" class="block py-1 text-brown-800">Beranda</a>
+
         <a href="{{ route('products.index') }}" class="block py-1 text-brown-800">Katalog</a>
+        <a href="{{ route('how-to-order') }}" @if(request()->routeIs('how-to-order')) aria-current="page" @endif class="block py-1 text-brown-800 {{ request()->routeIs('how-to-order') ? 'text-terracotta font-semibold' : '' }}">Cara Pesan</a>
+        <a href="{{ route('sell-with-us') }}" @if(request()->routeIs('sell-with-us')) aria-current="page" @endif class="block py-1 text-brown-800 {{ request()->routeIs('sell-with-us') ? 'text-terracotta font-semibold' : '' }}">Jual Produkmu</a>
         <a href="{{ route('home') }}#tentang" class="block py-1 text-brown-800">Tentang</a>
-        <a href="{{ route('home') }}#layanan" class="block py-1 text-brown-800">Layanan</a>
+
         <div class="pt-2 border-t border-cream-100">
             @auth
                 @if (Auth::user()->isAdmin())
@@ -98,4 +101,4 @@
             @endauth
         </div>
     </div>
-
+</header>

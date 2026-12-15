@@ -36,7 +36,11 @@
 
             {{-- Kontak --}}
             <div>
-                <h4 class="font-serif font-semibold text-sm text-cream-50 mb-3">Pemesanan & Kontak</h4>
+                <h4 class="font-serif font-semibold text-sm text-cream-50 mb-3">Informasi & Kemitraan</h4>
+                <ul class="space-y-2 text-xs text-cream-200/80 mb-4">
+                    <li><a href="{{ route('how-to-order') }}" class="hover:text-cream-50 font-semibold transition-colors">Cara Pesan</a></li>
+                    <li><a href="{{ route('sell-with-us') }}" class="hover:text-cream-50 font-semibold transition-colors">Jual Produkmu</a></li>
+                </ul>
                 <p class="text-xs text-cream-200/80 mb-3">
                     Untuk pertanyaan, pesanan khusus, atau kendala, hubungi kami via WhatsApp:
                 </p>
@@ -46,7 +50,6 @@
                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors">
                     Chat WhatsApp
                 </a>
-                <p class="text-[11px] text-cream-200/50 mt-3">// TBD: Nomor resmi belum ditentukan</p>
             </div>
         </div>
 

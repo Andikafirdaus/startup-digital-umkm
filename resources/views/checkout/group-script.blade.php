@@ -3,8 +3,16 @@
         method: initialMethod,
         groups: initialGroups,
         busy: false,
+        submitting: false,
         requestVersion: 0,
         locationStatus: 'Cari alamat atau tentukan titik pengiriman untuk menghitung ongkir.',
+        init() {
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    this.submitting = false;
+                }
+            });
+        },
         get ready() {
             return this.groups.every(group => group.id) && (this.method === 'pickup' || (!this.busy && this.groups.every(group => group.valid)));
         },

@@ -22,6 +22,8 @@
                 <p>Cari alamat untuk mengisi titik lokasi. Koordinat juga boleh diisi atau diperbaiki sendiri.</p>
                 <button type="button" id="find-location" class="px-4 py-2 rounded-xl bg-cream-200">Cari di peta</button>
                 <p id="location-message" role="status"></p>
+                <div id="umkm-map" class="h-80 rounded-2xl border border-cream-200 overflow-hidden isolate"></div>
+                <p>Klik peta atau geser pin untuk menentukan lokasi persis UMKM.</p>
                 @foreach (['latitude' => 'Lintang (latitude)', 'longitude' => 'Bujur (longitude)'] as $field => $label)
                     <div>
                         <x-input-label :for="$field" :value="$label" />
@@ -33,7 +35,43 @@
             <button class="px-5 py-2.5 rounded-xl bg-terracotta text-white font-semibold">Simpan UMKM</button>
         </form>
     </div>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script>
+        const latInput = document.getElementById('latitude');
+        const lngInput = document.getElementById('longitude');
+        const readPoint = () => {
+            const lat = parseFloat(latInput.value);
+            const lng = parseFloat(lngInput.value);
+            return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+        };
+        const initialPoint = readPoint();
+        const map = L.map('umkm-map').setView(initialPoint || [-6.1200, 106.1500], initialPoint ? 15 : 11);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        let marker;
+        const syncPoint = (point) => {
+            latInput.value = point.lat.toFixed(7);
+            lngInput.value = point.lng.toFixed(7);
+            if (!marker) {
+                marker = L.marker(point, { draggable: true }).addTo(map);
+                marker.on('dragend', () => syncPoint(marker.getLatLng()));
+            } else {
+                marker.setLatLng(point);
+            }
+        };
+        if (initialPoint) syncPoint(initialPoint);
+        map.on('click', (event) => syncPoint(event.latlng));
+        [latInput, lngInput].forEach((input) => input.addEventListener('change', () => {
+            const point = readPoint();
+            if (point) {
+                syncPoint(point);
+                map.panTo(point);
+            }
+        }));
+        requestAnimationFrame(() => map.invalidateSize());
+        window.addEventListener('load', () => map.invalidateSize());
         document.getElementById('find-location').addEventListener('click', async function () {
             const message = document.getElementById('location-message');
             this.disabled = true;
@@ -46,8 +84,9 @@
                 });
                 const data = await response.json();
                 if (!response.ok) throw new Error();
-                document.getElementById('latitude').value = data.latitude;
-                document.getElementById('longitude').value = data.longitude;
+                const point = { lat: Number(data.latitude), lng: Number(data.longitude) };
+                syncPoint(point);
+                map.setView(point, 15);
                 message.textContent = 'Lokasi ditemukan. Periksa koordinat sebelum menyimpan.';
             } catch (error) {
                 message.textContent = 'Alamat belum ditemukan. Coba alamat lebih lengkap atau isi koordinat sendiri.';

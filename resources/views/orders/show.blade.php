@@ -132,10 +132,7 @@
                         @if ($order->payment?->proof_file)
                             <div class="mb-4">
                                 <p class="text-xs font-semibold text-brown-700 mb-1.5">Bukti Terunggah:</p>
-                                <a href="{{ route('orders.proof', $order) }}" target="_blank"
-                                   class="inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta hover:underline">
-                                    Lihat Bukti Pembayaran ({{ $order->payment->proof_original_name }})
-                                </a>
+                                <x-proof-preview :src="route('orders.proof', $order)" :name="$order->payment->proof_original_name" :is-image="str_starts_with($order->payment->proof_mime_type ?? '', 'image/')" />
                             </div>
                         @endif
 

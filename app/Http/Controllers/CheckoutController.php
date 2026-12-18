@@ -68,6 +68,22 @@ class CheckoutController extends Controller
             ->first();
 
         if (! $cart || $cart->items->isEmpty()) {
+            $recentOrders = Order::where('user_id', $user->id)
+                ->where('created_at', '>=', now()->subSeconds(60))
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->get();
+
+            if ($recentOrders->count() === 1) {
+                return redirect()->route('orders.show', $recentOrders->first())
+                    ->with('success', 'Pesananmu sudah dibuat. Silakan lanjutkan pembayaran.');
+            }
+
+            if ($recentOrders->count() > 1) {
+                return redirect()->route('orders.index')
+                    ->with('success', 'Pesananmu sudah dibuat. Silakan lanjutkan pembayaran.');
+            }
+
             return redirect()->route('cart.index')
                 ->with('error', 'Keranjang belanja kosong.');
         }

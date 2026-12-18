@@ -10,7 +10,7 @@
         <p>Tujuan: {{ $refund->bank_name }} — {{ $refund->account_number }} ({{ $refund->account_name }})</p>
         @if ($refund->admin_note)<p>Catatan admin: {{ $refund->admin_note }}</p>@endif
         @if ($refund->proof_path)
-            <a href="{{ route('refunds.proof', $refund) }}" target="_blank" rel="noopener" class="inline-block text-terracotta font-semibold hover:underline">Lihat bukti transfer pengembalian dana</a>
+            <x-proof-preview :src="route('refunds.proof', $refund)" :name="basename($refund->proof_path)" :is-image="in_array(strtolower(pathinfo($refund->proof_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png'])" />
         @endif
     </section>
 @endforeach

@@ -34,7 +34,7 @@
         <p class="mb-5 p-4 bg-cream-100 rounded-2xl text-xs">Keranjang dari beberapa UMKM akan dipecah menjadi beberapa pesanan, dibayar terpisah.</p>
         <form method="POST" action="{{ route('checkout.store') }}"
               x-data="checkoutUmkm(@js($initialMethod), @js($groupData))"
-              x-init="calculateDistance()" @buyer-point.window="calculateDistance()" @buyer-address-changing.window="invalidateLocation()" @submit="if (!ready) $event.preventDefault()"
+              x-init="calculateDistance()" @buyer-point.window="calculateDistance()" @buyer-address-changing.window="invalidateLocation()" @submit="if (!ready || submitting) { $event.preventDefault(); return; } submitting = true"
               class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
             @csrf
 
@@ -160,8 +160,9 @@
                     <div class="flex justify-between items-center mb-5 text-sm font-bold">
                         <span>Total keseluruhan</span><span class="text-terracotta" x-text="ready ? formatRupiah(total) : 'Menunggu ongkir'"></span>
                     </div>
-                    <button type="submit" :disabled="!ready"
-                            class="disabled:opacity-50 disabled:cursor-not-allowed w-full py-3.5 px-6 rounded-2xl font-semibold text-sm bg-terracotta text-white hover:bg-terracotta-dark transition-colors shadow-warm">
+                    <button type="submit" :disabled="!ready || submitting"
+                            class="disabled:opacity-50 disabled:cursor-not-allowed w-full py-3.5 px-6 rounded-2xl font-semibold text-sm bg-terracotta text-white hover:bg-terracotta-dark transition-colors shadow-warm"
+                            x-text="submitting ? 'Memproses pesanan...' : 'Buat Pesanan Sekarang'">
                         Buat Pesanan Sekarang
                     </button>
                 </div>
@@ -175,8 +176,8 @@
 
                 const storePoint = [-6.2086, 105.9061];
                 const map = L.map(mapElement).setView(storePoint, 13);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 }).addTo(map);
 
                 const latInput = document.getElementById('delivery_latitude');

@@ -22,17 +22,41 @@
 </section>
 <section class="bg-white rounded-3xl p-6 border border-cream-200 mb-6">
     <h2 class="font-serif font-bold mb-4">Penjualan 30 hari terakhir</h2>
-    @if (array_sum(array_column($dashboard['daily'], 'sales')) === 0)
-        <p class="text-sm text-brown-500">Belum ada penjualan selesai dalam 30 hari terakhir.</p>
+    @php
+        $daily = $dashboard['daily'];
+        $maxSales = max(array_column($daily, 'sales') ?: [0]);
+        $shortRupiah = static function ($value) {
+            $divisor = $value >= 1000000 ? 1000000 : ($value >= 1000 ? 1000 : 1);
+            $number = rtrim(rtrim(number_format($value / $divisor, 1, ',', '.'), '0'), ',');
+            return 'Rp'.$number.($divisor === 1000000 ? ' jt' : ($divisor === 1000 ? ' rb' : ''));
+        };
+    @endphp
+    @if ($maxSales <= 0)
+        <p class="text-sm text-brown-500">Belum ada penjualan selesai dalam 30 hari terakhir</p>
     @else
-        @php $maxSales = max(1, max(array_column($dashboard['daily'], 'sales'))); @endphp
+        @php
+            $lastIndex = count($daily) - 1;
+            $peakIndex = array_search($maxSales, array_values(array_column($daily, 'sales')));
+        @endphp
         <svg viewBox="0 0 640 230" role="img" aria-label="Grafik harga jual per hari selama 30 hari terakhir" class="w-full h-auto">
-            <line x1="10" y1="200" x2="630" y2="200" stroke="#bca58b" />
-            @foreach ($dashboard['daily'] as $date => $amount)
-                @php $height = $amount['sales'] / $maxSales * 180; $x = 12 + $loop->index * 21; @endphp
-                <rect x="{{ $x }}" y="{{ 200 - $height }}" width="15" height="{{ $height }}" fill="#b7654b"><title>{{ $date }}: Rp{{ number_format($amount['sales'], 0, ',', '.') }}</title></rect>
-                @if ($loop->index % 5 === 0 || $loop->last)
-                    <text x="{{ $x + 7 }}" y="220" text-anchor="middle" font-size="10">{{ substr($date, 8, 2) }}/{{ substr($date, 5, 2) }}</text>
+            @foreach ([0, 1, 2, 3] as $tick)
+                @php $y = 200 - $tick / 3 * 150; @endphp
+                <line x1="80" y1="{{ $y }}" x2="620" y2="{{ $y }}" stroke="#e9dfd1" />
+                <text x="70" y="{{ $y + 4 }}" text-anchor="end" font-size="8" fill="#725641">{{ $shortRupiah($maxSales * $tick / 3) }}</text>
+            @endforeach
+            <line x1="80" y1="50" x2="80" y2="200" stroke="#bca58b" />
+            @foreach ($daily as $date => $amount)
+                @php
+                    $height = $amount['sales'] / $maxSales * 150;
+                    $x = 90 + $loop->index / max(1, $lastIndex) * 520;
+                @endphp
+                <rect x="{{ $x - 5 }}" y="{{ 200 - $height }}" width="10" height="{{ $height }}" fill="#b7654b"><title>{{ $date }}: Rp{{ number_format($amount['sales'], 0, ',', '.') }}</title></rect>
+                @if ($loop->index === $peakIndex)
+                    <text x="{{ $x }}" y="25" text-anchor="{{ $x < 200 ? 'start' : ($x > 500 ? 'end' : 'middle') }}" font-size="8" font-weight="bold" fill="#b7654b">{{ $shortRupiah($maxSales) }} · {{ \Carbon\Carbon::parse($date)->format('d/m') }}</text>
+                    <circle cx="{{ $x }}" cy="50" r="4" fill="#b7654b" />
+                @endif
+                @if (in_array($loop->index, [0, (int) floor($lastIndex / 2), $lastIndex]))
+                    <text x="{{ $x }}" y="220" text-anchor="middle" font-size="8" fill="#725641">{{ \Carbon\Carbon::parse($date)->format('d/m') }}</text>
                 @endif
             @endforeach
         </svg>

@@ -105,9 +105,9 @@
             const lat = parseFloat(latInput.value) || -6.2086;
             const lng = parseFloat(lngInput.value) || 105.9061;
             const map = L.map('store-map').setView([lat, lng], 14);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
-                attribution: '&copy; OpenStreetMap contributors'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(map);
             const marker = L.marker([lat, lng], { draggable: true }).addTo(map);
 

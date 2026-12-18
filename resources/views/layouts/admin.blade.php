@@ -18,7 +18,7 @@
 
     {{-- Sidebar --}}
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-50 w-64 bg-brown-900 text-cream-100 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 shadow-warm-lg">
+           class="fixed inset-y-0 left-0 z-50 w-64 shrink-0 bg-brown-900 text-cream-100 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 shadow-warm-lg">
         <div class="h-20 flex items-center justify-between px-6 border-b border-brown-800">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-cream-100 flex items-center justify-center overflow-hidden"><img src="{{ asset('images/logo-icon.png') }}" alt="Logo Toples Lokal" class="w-8 h-8 object-contain"></div>
@@ -86,7 +86,7 @@
             <div class="text-xs text-brown-600">Admin: <strong class="text-brown-900">{{ Auth::user()->name }}</strong></div>
         </header>
 
-        <main class="flex-grow p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main class="flex-grow min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
             <x-flash-message />
             {{ $slot }}
         </main>

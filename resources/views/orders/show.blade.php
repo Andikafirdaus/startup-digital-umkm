@@ -81,6 +81,30 @@
                     </dl>
                 </section>
 
+                @if (
+                    $order->isPickup()
+                    && $order->umkm
+                    && filled($order->umkm->latitude)
+                    && filled($order->umkm->longitude)
+                    && in_array($order->status, [
+                        \App\Models\Order::STATUS_CONFIRMED,
+                        \App\Models\Order::STATUS_PROCESSING,
+                        \App\Models\Order::STATUS_READY_FOR_PICKUP,
+                    ], true)
+                )
+                    <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm text-sm">
+                        <h2 class="font-serif font-bold text-lg text-brown-900 mb-3">Lokasi pengambilan</h2>
+                        <p class="font-semibold text-brown-900">{{ $order->umkm->name }}</p>
+                        <p class="text-brown-700 mt-1">{{ $order->umkm->address }}</p>
+                        <p class="text-xs text-brown-500 mt-3 mb-4">Ambil pesanan Anda di alamat ini. Tunjukkan nomor pesanan kepada penjual.</p>
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ $order->umkm->latitude }},{{ $order->umkm->longitude }}"
+                           target="_blank" rel="noopener noreferrer"
+                           class="block w-full text-center py-3 px-4 rounded-2xl text-xs font-semibold bg-terracotta text-white hover:bg-terracotta-dark transition-colors shadow-warm">
+                            Buka di Google Maps
+                        </a>
+                    </section>
+                @endif
+
                 @include('orders.partials.refunds')
 
                 {{-- Riwayat Status --}}

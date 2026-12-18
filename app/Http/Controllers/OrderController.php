@@ -40,7 +40,7 @@ class OrderController extends Controller
 
         OrderService::expireOverdueOrders();
         $order->refresh();
-        $order->load(['items.product', 'payment', 'shippingZone', 'statusHistories.changedBy', 'umkm:id,name,region']);
+        $order->load(['items.product', 'payment', 'shippingZone', 'statusHistories.changedBy', 'umkm:id,name,region,address,latitude,longitude']);
 
         return view('orders.show', compact('order'));
     }

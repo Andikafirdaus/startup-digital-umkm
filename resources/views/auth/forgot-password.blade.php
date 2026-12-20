@@ -1,25 +1,22 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
-
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
-
-        <!-- Email Address -->
+    <x-slot name="panelTitle">Tenang, kami bantu</x-slot>
+    <x-slot name="panelText">Masukkan email Anda. Kami kirim tautan untuk membuat kata sandi baru.</x-slot>
+    <div class="space-y-5">
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <h1 class="font-serif text-3xl font-bold text-brown-900 sm:text-4xl">Lupa kata sandi?</h1>
+            <p class="mt-2 text-base leading-relaxed text-brown-600">Tidak apa-apa. Isi email akun Anda, lalu cek kotak masuk.</p>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
-    </form>
+        <x-auth-status :status="session('status')" />
+
+        <form method="POST" action="{{ route('password.email') }}" class="space-y-5">
+            @csrf
+            <x-auth-field name="email" label="Email" type="email" autofocus />
+            <x-auth-button>Kirim tautan atur ulang</x-auth-button>
+        </form>
+
+        <p class="text-center">
+            <a href="{{ route('login') }}" class="text-sm font-bold text-terracotta-dark hover:underline">Kembali ke halaman masuk</a>
+        </p>
+    </div>
 </x-guest-layout>

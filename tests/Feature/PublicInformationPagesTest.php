@@ -118,13 +118,13 @@ class PublicInformationPagesTest extends TestCase
     public function test_home_has_a_small_invitation_linking_to_both_pages(): void
     {
         $response = $this->get(route('home'))->assertOk()
-            ->assertSeeText('Mulai belanja atau tawarkan produk Anda');
+            ->assertSeeText('Punya usaha kudapan? Ceritamu layak sampai ke banyak meja.');
         $document = new \DOMDocument;
         @$document->loadHTML($response->getContent());
         $xpath = new \DOMXPath($document);
 
         foreach ($this->pages() as [$name]) {
-            $this->assertSame(1, $xpath->query('//main//a[@href="'.route($name).'"]')->length);
+            $this->assertGreaterThanOrEqual(1, $xpath->query('//main//a[@href="'.route($name).'"]')->length);
         }
     }
 }

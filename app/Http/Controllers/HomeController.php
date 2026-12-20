@@ -42,6 +42,13 @@ class HomeController extends Controller
             ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
             ->get();
 
-        return view('home', compact('recommendedProducts', 'bestSellerProducts', 'categories'));
+        $featuredMakers = Product::purchasable()
+            ->with('umkm:id,name,region')
+            ->latest()
+            ->get()
+            ->unique('umkm_id')
+            ->take(6);
+
+        return view('home', compact('recommendedProducts', 'bestSellerProducts', 'categories', 'featuredMakers'));
     }
 }

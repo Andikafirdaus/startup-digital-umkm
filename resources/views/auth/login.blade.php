@@ -1,56 +1,48 @@
 <x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
-
-        <!-- Email Address -->
+    <x-slot name="panelTitle">Selamat datang kembali</x-slot>
+    <x-slot name="panelText">Masuk untuk melihat keranjang, memantau pesanan, dan memesan kudapan favorit Anda.</x-slot>
+    <div class="space-y-5">
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <h1 class="font-serif text-3xl font-bold text-brown-900 sm:text-4xl">Masuk ke akun Anda</h1>
+            <p class="mt-2 text-base leading-relaxed text-brown-600">Gunakan email dan kata sandi yang Anda daftarkan.</p>
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <x-auth-status :status="session('status')" />
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        <form method="POST" action="{{ route('login') }}" class="space-y-5">
+            @csrf
+            <x-auth-field
+                name="email"
+                label="Email"
+                type="email"
+                autocomplete="username"
+                placeholder="nama@email.com"
+                autofocus
+            />
+            <x-auth-field
+                name="password"
+                label="Kata sandi"
+                type="password"
+                autocomplete="current-password"
+            >
+                @if (Route::has('password.request'))
+                    <x-slot name="link">
+                        <a href="{{ route('password.request') }}">Lupa kata sandi?</a>
+                    </x-slot>
+                @endif
+            </x-auth-field>
+            <label class="inline-flex items-center gap-3">
+                <input id="remember_me" name="remember" type="checkbox" class="rounded-md border-cream-300 text-terracotta-dark focus:ring-terracotta">
+                <span class="text-sm font-semibold text-brown-700">Ingat saya di perangkat ini</span>
             </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
+            <x-auth-button>Masuk</x-auth-button>
+        </form>
 
         @if (Route::has('register'))
-            <div class="mt-6 border-t border-cream-200 pt-5 text-center">
-                <p class="text-sm text-brown-600">Belum punya akun?</p>
-                <a href="{{ route('register') }}" class="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-terracotta/30 bg-terracotta-50 px-4 py-3 text-sm font-semibold text-terracotta hover:bg-terracotta-100 transition-colors">
-                    Buat Akun Pembeli
-                </a>
+            <div class="space-y-3">
+                <div class="border-t border-cream-300 pt-5 text-center text-sm font-semibold text-brown-600">Belum punya akun?</div>
+                <a href="{{ route('register') }}" class="block w-full rounded-2xl border-2 border-sage-500 px-6 py-3.5 text-center font-bold text-sage-700 hover:bg-sage-50">Daftar sekarang</a>
             </div>
         @endif
-    </form>
+    </div>
 </x-guest-layout>

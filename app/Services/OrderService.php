@@ -201,17 +201,17 @@ class OrderService
     {
         return match ($status) {
             Order::STATUS_AWAITING_CONFIRMATION,
-            Order::STATUS_PENDING_PAYMENT => 'bg-amber-50 text-amber-700 border-amber-200',
-            Order::STATUS_PAYMENT_REVIEW => 'bg-blue-50 text-blue-700 border-blue-200',
+            Order::STATUS_PENDING_PAYMENT => 'bg-amber-50 text-amber-800 border-amber-200',
+            Order::STATUS_PAYMENT_REVIEW => 'bg-sage-100 text-sage-800 border-sage-200',
             Order::STATUS_PAYMENT_VERIFIED,
-            Order::STATUS_CONFIRMED => 'bg-sage-50 text-sage-800 border-sage-200',
-            Order::STATUS_PROCESSING => 'bg-terracotta-50 text-terracotta border-terracotta-200',
+            Order::STATUS_CONFIRMED => 'bg-sage-100 text-sage-800 border-sage-300',
+            Order::STATUS_PROCESSING => 'bg-terracotta-100 text-terracotta-700 border-terracotta-200',
             Order::STATUS_READY_FOR_PICKUP,
-            Order::STATUS_READY_FOR_DELIVERY => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-            Order::STATUS_COMPLETED => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            Order::STATUS_READY_FOR_DELIVERY => 'bg-sage-200 text-sage-900 border-sage-300',
+            Order::STATUS_COMPLETED => 'bg-sage-500 text-white border-sage-500',
             Order::STATUS_PAYMENT_REJECTED,
             Order::STATUS_CANCELLED,
-            Order::STATUS_EXPIRED => 'bg-red-50 text-red-700 border-red-200',
+            Order::STATUS_EXPIRED => 'bg-red-50 text-red-800 border-red-200',
             default => 'bg-cream-100 text-brown-700 border-cream-200',
         };
     }

@@ -87,7 +87,7 @@ class ProductUmkmTest extends TestCase
 
         $this->get(route('products.index'))->assertOk()->assertSee('Dari Bu Tini - Lebak');
         $this->get(route('home'))->assertOk()->assertSee('Dari Bu Tini - Lebak');
-        $this->get(route('products.show', $product->slug))->assertOk()->assertSee('Dari Bu Tini - Lebak');
+        $this->get(route('products.show', $product->slug))->assertOk()->assertSee('Dibuat oleh')->assertSee('Bu Tini')->assertSee('Lebak');
     }
 
     public function test_umkm_partial_and_empty_display_rules(): void

@@ -1,68 +1,51 @@
 <x-public-layout>
-    <x-slot name="title">Katalog Kudapan Tradisional</x-slot>
+    <x-slot name="title">Katalog Kudapan</x-slot>
 
-    <div class="bg-cream-100/60 border-b border-cream-200 py-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 class="font-serif font-bold text-3xl sm:text-4xl text-brown-900 mb-2">Katalog Kudapan Toples Lokal</h1>
-            <p class="text-xs sm:text-sm text-brown-600">Pilihan aneka kudapan tradisional rumahan, tersedia siap stok maupun pre-order.</p>
-        </div>
-    </div>
+    <x-page-header
+        eyebrow="KATALOG KUDAPAN"
+        title="Semua kudapan dari dapur sekitar Anda"
+        subtitle="Pilih yang siap diambil hari ini, atau pesan lebih awal untuk hajatan dan acara keluarga."
+    />
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        {{-- Filter & Pencarian --}}
-        <form method="GET" action="{{ route('products.index') }}" class="bg-white rounded-2xl p-4 border border-cream-200 shadow-warm mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama kudapan atau UMKM..."
-                   class="rounded-xl border-gray-300 focus:border-terracotta focus:ring focus:ring-terracotta/20 text-xs">
-
-            <select name="category" class="rounded-xl border-gray-300 focus:border-terracotta focus:ring focus:ring-terracotta/20 text-xs">
-                <option value="">Semua Kategori</option>
-                @foreach ($categories as $cat)
-                    <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>
-                        {{ $cat->name }} ({{ $cat->products_count }})
-                    </option>
-                @endforeach
-            </select>
-
-            <select name="sales_type" class="rounded-xl border-gray-300 focus:border-terracotta focus:ring focus:ring-terracotta/20 text-xs">
-                <option value="">Semua Jenis Penjualan</option>
-                <option value="stock" {{ request('sales_type') === 'stock' ? 'selected' : '' }}>Stok Tersedia</option>
-                <option value="preorder" {{ request('sales_type') === 'preorder' ? 'selected' : '' }}>Pre-order</option>
-            </select>
-
-            <div class="flex gap-2">
-                <button type="submit" class="flex-grow py-2.5 rounded-xl font-semibold bg-terracotta text-white hover:bg-terracotta-dark transition-colors">
-                    Terapkan
-                </button>
-                @if (request()->hasAny(['search', 'category', 'sales_type']))
-                    <a href="{{ route('products.index') }}" class="px-3 py-2.5 rounded-xl text-brown-500 hover:text-brown-800 flex items-center">
-                        Reset
-                    </a>
-                @endif
-            </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <form method="GET" action="{{ route('products.index') }}" class="rounded-3xl bg-white border border-cream-200 p-2.5 flex gap-2">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama kudapan atau nama UMKM..." class="min-w-0 flex-1 rounded-2xl border-2 border-cream-300 px-4 py-3 text-base text-brown-900 focus:border-terracotta-dark focus:ring-2 focus:ring-terracotta/20">
+            <input type="hidden" name="category" value="{{ request('category') }}">
+            <input type="hidden" name="sales_type" value="{{ request('sales_type') }}">
+            <button type="submit" class="rounded-2xl bg-terracotta-dark px-6 py-3 font-bold text-white hover:bg-terracotta-700">Cari</button>
         </form>
 
-        {{-- Grid Produk --}}
-        @if ($products->isEmpty())
-            <div class="bg-white rounded-3xl p-12 text-center border border-cream-200 shadow-warm max-w-md mx-auto my-8">
-                <div class="w-12 h-12 rounded-2xl bg-cream-100 text-brown-400 flex items-center justify-center mx-auto mb-3 font-serif font-bold text-xl">
-                    TL
-                </div>
-                <h3 class="font-serif font-bold text-lg text-brown-900 mb-1">Kudapan Tidak Ditemukan</h3>
-                <p class="text-xs text-brown-500 mb-4">Coba ubah kata kunci atau reset filter pencarian Anda.</p>
-                <a href="{{ route('products.index') }}" class="inline-flex px-4 py-2 rounded-xl text-xs font-semibold bg-terracotta text-white">
-                    Lihat Semua Kudapan
-                </a>
+        <div class="mt-5 flex flex-wrap gap-2">
+            <a href="{{ route('products.index', request()->only(['search', 'sales_type'])) }}" class="rounded-full px-4 py-2 text-sm font-semibold {{ request('category') ? 'bg-white border-2 border-cream-300 text-brown-700 hover:border-terracotta-dark' : 'bg-brown-900 text-cream-50' }}">Semua</a>
+            @foreach ($categories as $cat)
+                <a href="{{ route('products.index', array_merge(request()->only(['search', 'sales_type']), ['category' => $cat->id])) }}" class="rounded-full px-4 py-2 text-sm font-semibold {{ request('category') == $cat->id ? 'bg-brown-900 text-cream-50' : 'bg-white border-2 border-cream-300 text-brown-700 hover:border-terracotta-dark' }}">{{ $cat->name }} ({{ $cat->products_count }})</a>
+            @endforeach
+        </div>
+
+        <div class="mt-5 inline-flex rounded-full bg-cream-200 p-1">
+            @foreach ([['', 'Semua jenis'], ['stock', 'Stok tersedia'], ['preorder', 'Pre-order']] as [$value, $label])
+                <a href="{{ route('products.index', array_merge(request()->only(['search', 'category']), ['sales_type' => $value])) }}" class="rounded-full px-4 py-2 text-sm {{ request('sales_type', '') === $value ? 'bg-white shadow font-bold' : 'text-brown-700' }}">{{ $label }}</a>
+            @endforeach
+        </div>
+
+        @if ($products->isNotEmpty())
+            <div class="mt-8 flex items-center justify-between gap-4 text-sm text-brown-600">
+                <p>Menampilkan {{ $products->firstItem() }} sampai {{ $products->lastItem() }} dari {{ $products->total() }} kudapan</p>
+                @if (request()->hasAny(['search', 'category', 'sales_type']))
+                    <a href="{{ route('products.index') }}" class="font-bold text-terracotta-dark hover:underline">Reset filter</a>
+                @endif
             </div>
-        @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($products as $product)
                     <x-product-card :product="$product" />
                 @endforeach
             </div>
-
-            {{-- Pagination --}}
-            <div class="pt-6 border-t border-cream-200">
-                {{ $products->links() }}
+            <div class="pt-8 mt-8 border-t border-cream-200">{{ $products->links() }}</div>
+        @else
+            <div class="my-12 max-w-lg mx-auto rounded-3xl bg-white border border-cream-200 p-12 text-center shadow-warm">
+                <h2 class="font-serif font-bold text-2xl text-brown-900">Kudapan tidak ditemukan</h2>
+                <p class="mt-3 text-base text-brown-600">Coba ubah kata kunci atau reset filter pencarian Anda.</p>
+                <a href="{{ route('products.index') }}" class="mt-6 inline-flex rounded-2xl bg-terracotta-dark px-6 py-3 font-bold text-white hover:bg-terracotta-700">Lihat semua kudapan</a>
             </div>
         @endif
     </div>

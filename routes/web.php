@@ -33,6 +33,10 @@ Route::get('/cara-pesan', function () {
     return view('pages.how-to-order');
 })->name('how-to-order');
 
+Route::get('/tentang', function () {
+    return view('pages.about');
+})->name('about');
+
 Route::get('/jual-produkmu', function () {
     return view('pages.sell-with-us');
 })->name('sell-with-us');

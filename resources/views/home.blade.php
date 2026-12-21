@@ -63,7 +63,12 @@
     @endif
 
     <section id="tentang" class="py-16 sm:py-20 border-t border-cream-200">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center"><p class="text-xs font-bold uppercase tracking-widest text-terracotta-dark">KISAH KAMI</p><h2 class="mt-2 font-serif font-bold text-3xl text-brown-900">Tentang Toples Lokal</h2><p class="mt-4 text-base text-brown-600 leading-relaxed">Toples Lokal adalah platform marketplace kudapan tradisional UMKM wilayah Kecamatan Pontang dan sekitarnya. Kami menghimpun kudapan rumahan seperti nastar, getas, rengginang, rempeyek, dan keropok agar mudah dipesan secara digital tanpa menghilangkan cita rasa aslinya.</p></div>
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-xs font-bold uppercase tracking-widest text-terracotta-dark">KISAH KAMI</p>
+            <h2 class="mt-2 font-serif font-bold text-3xl text-brown-900">Tentang Toples Lokal</h2>
+            <p class="mt-4 text-base text-brown-600 leading-relaxed">Toples Lokal adalah platform marketplace kudapan tradisional UMKM wilayah Kecamatan Pontang dan sekitarnya. Kami menghimpun kudapan rumahan seperti nastar, getas, rengginang, rempeyek, dan keropok agar mudah dipesan secara digital tanpa menghilangkan cita rasa aslinya.</p>
+            <a href="{{ route('about') }}" class="mt-5 inline-block text-sm font-bold text-terracotta-dark hover:underline">Selengkapnya</a>
+        </div>
     </section>
 
     <section class="pb-8">

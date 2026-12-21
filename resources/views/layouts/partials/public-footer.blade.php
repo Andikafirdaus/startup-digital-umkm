@@ -22,7 +22,7 @@
                     <li><a href="{{ route('products.index') }}" class="hover:text-cream-50 transition-colors">Katalog Kudapan</a></li>
                     <li><a href="{{ route('how-to-order') }}" class="hover:text-cream-50 transition-colors">Cara Pesan</a></li>
                     <li><a href="{{ route('sell-with-us') }}" class="hover:text-cream-50 transition-colors">Jual Produkmu</a></li>
-                    <li><a href="{{ route('home') }}#tentang" class="hover:text-cream-50 transition-colors">Tentang Kami</a></li>
+                    <li><a href="{{ route('about') }}" class="hover:text-cream-50 transition-colors">Tentang Kami</a></li>
                 </ul>
             </div>
 

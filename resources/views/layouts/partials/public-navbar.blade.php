@@ -13,7 +13,7 @@
                 <a href="{{ route('products.index') }}" class="px-4 py-2 rounded-full text-sm font-semibold transition-colors {{ request()->routeIs('products.*') ? 'bg-cream-200 text-terracotta-dark' : 'text-brown-700 hover:bg-cream-100' }}">Katalog</a>
                 <a href="{{ route('how-to-order') }}" @if(request()->routeIs('how-to-order')) aria-current="page" @endif class="px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('how-to-order') ? 'bg-cream-200 text-terracotta-dark' : 'text-brown-700 hover:bg-cream-100' }}">Cara Pesan</a>
                 <a href="{{ route('sell-with-us') }}" @if(request()->routeIs('sell-with-us')) aria-current="page" @endif class="px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('sell-with-us') ? 'bg-cream-200 text-terracotta-dark' : 'text-brown-700 hover:bg-cream-100' }}">Jual Produkmu</a>
-                <a href="{{ route('home') }}#tentang" class="px-4 py-2 rounded-full text-sm font-semibold text-brown-700 hover:bg-cream-100 transition-colors">Tentang</a>
+                <a href="{{ route('about') }}" @if(request()->routeIs('about')) aria-current="page" @endif class="px-4 py-2 rounded-full text-sm font-semibold transition-colors {{ request()->routeIs('about') ? 'bg-cream-200 text-terracotta-dark' : 'text-brown-700 hover:bg-cream-100' }}">Tentang</a>
             </nav>
 
             <div class="hidden xl:flex items-center gap-2.5">
@@ -76,7 +76,7 @@
         <a href="{{ route('products.index') }}" class="block py-1.5 font-semibold text-brown-800 {{ request()->routeIs('products.*') ? 'text-terracotta-dark' : '' }}">Katalog</a>
         <a href="{{ route('how-to-order') }}" @if(request()->routeIs('how-to-order')) aria-current="page" @endif class="block py-1.5 font-semibold text-brown-800 {{ request()->routeIs('how-to-order') ? 'text-terracotta-dark' : '' }}">Cara Pesan</a>
         <a href="{{ route('sell-with-us') }}" @if(request()->routeIs('sell-with-us')) aria-current="page" @endif class="block py-1.5 font-semibold text-brown-800 {{ request()->routeIs('sell-with-us') ? 'text-terracotta-dark' : '' }}">Jual Produkmu</a>
-        <a href="{{ route('home') }}#tentang" class="block py-1.5 font-semibold text-brown-800">Tentang</a>
+        <a href="{{ route('about') }}" @if(request()->routeIs('about')) aria-current="page" @endif class="block py-1.5 font-semibold {{ request()->routeIs('about') ? 'text-terracotta-dark' : 'text-brown-800' }}">Tentang</a>
 
         <div class="pt-3 border-t border-cream-100 space-y-2">
             @auth

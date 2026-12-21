@@ -2,8 +2,8 @@
     <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm">@foreach ($errors->all() as $message)<p>{{ $message }}</p>@endforeach</div>
 @endif
 @foreach ($order->refunds()->latest('id')->get() as $refund)
-    <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm space-y-2 text-sm">
-        <h2 class="font-serif font-bold text-lg text-brown-900">Pengembalian dana</h2>
+    <section class="rounded-3xl bg-white border border-cream-200 p-6 space-y-3 text-sm">
+        <h2 class="font-serif font-bold text-2xl text-brown-900">Pengembalian dana</h2>
         <p class="font-semibold">{{ \App\Models\Refund::statusLabel($refund->status) }}</p>
         <p>Jumlah: Rp{{ number_format($refund->amount, 0, ',', '.') }}</p>
         <p>Alasan: {{ $refund->reason }}</p>
@@ -28,7 +28,7 @@
             <input id="refund-account-name" name="account_name" value="{{ old('account_name') }}" required maxlength="120" class="w-full py-2 px-3 rounded-xl border-cream-300 text-sm focus:border-terracotta">
             <label for="refund-account-number" class="block text-xs font-semibold text-brown-700">Nomor rekening (5–30 angka, tanpa spasi)</label>
             <input id="refund-account-number" name="account_number" value="{{ old('account_number') }}" required inputmode="numeric" pattern="[0-9]{5,30}" minlength="5" maxlength="30" class="w-full py-2 px-3 rounded-xl border-cream-300 text-sm focus:border-terracotta">
-            <button class="py-3 px-4 rounded-2xl text-xs font-semibold bg-terracotta text-white hover:bg-terracotta-dark transition-colors shadow-warm">Ajukan pengembalian dana</button>
+            <button class="py-4 px-5 rounded-2xl text-base font-bold bg-terracotta-dark text-white hover:bg-terracotta-700 transition-colors">Ajukan pengembalian dana</button>
         </form>
     </section>
 @endif

@@ -1,21 +1,22 @@
 <x-public-layout>
     <x-slot name="title">Pesanan #{{ $order->order_number }}</x-slot>
 
-    <div class="bg-cream-100/60 border-b border-cream-200 py-8">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+    <div class="bg-cream-50 border-b border-cream-200 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <a href="{{ route('orders.index') }}" class="text-xs font-semibold text-terracotta hover:underline">← Kembali ke Riwayat Pesanan</a>
-                <h1 class="font-serif font-bold text-2xl sm:text-3xl text-brown-900 mt-1">Pesanan #{{ $order->order_number }}</h1>
-                @if ($order->umkm)<p class="mt-2 text-sm font-semibold">Dari {{ $order->umkm->name }} - {{ $order->umkm->region }}</p>@endif
-                <p class="text-xs text-brown-500 mt-0.5">Dibuat pada {{ $order->created_at->format('d M Y, H:i') }}</p>
+                <a href="{{ route('orders.index') }}" class="text-sm font-bold text-terracotta-dark hover:underline">Kembali ke riwayat pesanan</a>
+                <h1 class="font-serif font-bold text-3xl sm:text-4xl text-brown-900 mt-2">Pesanan #{{ $order->order_number }}</h1>
+                @if ($order->umkm)<p class="mt-2 text-sm font-bold text-sage-700">Dari {{ $order->umkm->name }} - {{ $order->umkm->region }}</p>@endif
+                <p class="text-xs text-brown-500 mt-1">Dibuat pada {{ $order->created_at->format('d M Y, H:i') }}</p>
             </div>
-            <span class="px-4 py-1.5 rounded-full text-xs font-semibold border {{ \App\Services\OrderService::statusBadgeClass($order->status) }}">
+            <span class="px-4 py-1.5 rounded-full text-sm font-bold border {{ \App\Services\OrderService::statusBadgeClass($order->status) }}">
                 {{ \App\Services\OrderService::statusLabel($order->status) }}
             </span>
         </div>
     </div>
 
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <x-order-stepper :status="$order->status" />
         @if (session('success'))
             <div class="p-4 rounded-2xl bg-sage-50 border border-sage-200 text-sage-800 text-xs sm:text-sm font-medium">{{ session('success') }}</div>
         @endif
@@ -33,9 +34,9 @@
                 @endif
             </div>
         @endif
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-6 items-start">
             {{-- Kolom Kiri --}}
-            <div class="lg:col-span-2 space-y-6">
+            <div class="space-y-6">
                 {{-- Item Pesanan --}}
                 <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
                     <h2 class="font-serif font-bold text-lg text-brown-900 mb-4 pb-3 border-b border-cream-100">Rincian Kudapan</h2>
@@ -61,7 +62,7 @@
                             <span>Ongkir ({{ $order->isDelivery() ? ($order->shippingZone?->name ?? 'Delivery') : 'Pickup' }})</span>
                             <span>Rp{{ number_format($order->shipping_cost, 0, ',', '.') }}</span>
                         </div>
-                        <div class="flex justify-between font-serif font-bold text-lg text-terracotta pt-2">
+                        <div class="flex justify-between font-serif font-bold text-3xl text-terracotta-dark pt-2">
                             <span>Total</span>
                             <span>Rp{{ number_format($order->getTotal(), 0, ',', '.') }}</span>
                         </div>
@@ -139,6 +140,8 @@
 
                     @if ($order->isTransfer())
                         @if (in_array($order->status, [\App\Models\Order::STATUS_PENDING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED]))
+                            <h2 class="font-serif font-bold text-2xl text-terracotta-dark mb-4">Bayar sekarang</h2>
+                            <p class="font-serif font-bold text-3xl text-terracotta-dark mb-4">Rp{{ number_format($order->getTotal(), 0, ',', '.') }}</p>
                             <div class="mb-4"><x-admin-payment-details :amount="$order->getTotal()" /></div>
                         @endif
                         @if ($order->payment_deadline && in_array($order->status, [\App\Models\Order::STATUS_PENDING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED]))
@@ -194,19 +197,23 @@
                     </form>
                 @endif
                 <a href="https://wa.me/{{ \App\Models\StoreSetting::whatsappNumber() }}?text={{ urlencode('Halo admin Toples Lokal, saya mau tanya pesanan ' . $order->order_number) }}" target="_blank" rel="noopener noreferrer"
-                   class="block text-center w-full py-3 px-4 rounded-2xl text-xs font-semibold bg-sage text-white hover:bg-sage-dark transition-colors">
+                   class="block text-center w-full py-4 px-4 rounded-2xl text-base font-bold bg-sage-100 text-sage-800 hover:bg-sage-200 transition-colors">
                     Tanya admin lewat WhatsApp
                 </a>
 
                 @if (in_array($order->status, [\App\Models\Order::STATUS_AWAITING_CONFIRMATION, \App\Models\Order::STATUS_PENDING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED, \App\Models\Order::STATUS_PAYMENT_REVIEW]))
-                    <form method="POST" action="{{ route('orders.cancel', $order) }}"
-                          onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?');">
-                        @csrf
-                        <button type="submit"
-                                class="w-full py-3 px-4 rounded-2xl text-xs font-semibold border border-red-200 text-red-600 hover:bg-red-50 transition-colors">
-                            Batalkan Pesanan
-                        </button>
-                    </form>
+                    <section class="rounded-3xl bg-white border border-cream-200 p-6">
+                        <h2 class="font-serif font-bold text-2xl text-brown-900 mb-2">Perlu membatalkan?</h2>
+                        <p class="text-sm text-brown-600 mb-4">Hubungi admin bila ada kendala, atau batalkan pesanan Anda di sini.</p>
+                        <form method="POST" action="{{ route('orders.cancel', $order) }}"
+                              onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?');">
+                            @csrf
+                            <button type="submit"
+                                    class="w-full py-3 px-4 rounded-2xl text-sm font-bold border-2 border-red-200 text-red-700 hover:bg-red-50 transition-colors">
+                                Batalkan Pesanan
+                            </button>
+                        </form>
+                    </section>
                 @endif
 
                 @if (in_array($order->status, [\App\Models\Order::STATUS_CONFIRMED, \App\Models\Order::STATUS_PROCESSING, \App\Models\Order::STATUS_READY_FOR_PICKUP, \App\Models\Order::STATUS_READY_FOR_DELIVERY]))
@@ -217,7 +224,7 @@
                                 Alasan Pembatalan (wajib, min 5 karakter)
                             </label>
                             <textarea id="cancellation_reason" name="cancellation_reason" rows="3" maxlength="300"
-                                      class="w-full py-2 px-3 rounded-xl border-cream-300 text-xs focus:border-terracotta"
+                                      class="w-full rounded-2xl border-2 border-cream-300 px-3 py-3 text-sm focus:border-terracotta-dark focus:ring-2 focus:ring-terracotta/20"
                                       placeholder="Tulis alasan pembatalan Anda...">{{ old('cancellation_reason') }}</textarea>
                             @error('cancellation_reason') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>

@@ -1,40 +1,63 @@
 <x-admin-layout>
     <x-slot name="header">{{ $umkm->exists ? 'Ubah UMKM' : 'Tambah UMKM' }}</x-slot>
-    <div class="max-w-2xl mx-auto bg-white rounded-3xl p-6 border border-cream-200">
-        <a href="{{ route('admin.umkms.index') }}" class="text-xs text-terracotta">← Kembali ke daftar UMKM</a>
-        <form method="POST" action="{{ $umkm->exists ? route('admin.umkms.update', $umkm) : route('admin.umkms.store') }}" class="space-y-4 mt-4 text-xs">
-            @csrf
-            @if ($umkm->exists) @method('PUT') @endif
-            @foreach (['name' => 'Nama UMKM', 'region' => 'Daerah asal', 'whatsapp' => 'Nomor WhatsApp', 'email' => 'Email (boleh kosong)', 'bank_name' => 'Nama bank (boleh kosong)', 'account_name' => 'Nama pemilik rekening (boleh kosong)', 'account_number' => 'Nomor rekening (boleh kosong)'] as $field => $label)
-                <div>
-                    <x-input-label :for="$field" :value="$label" />
-                    <input id="{{ $field }}" name="{{ $field }}" value="{{ old($field, $umkm->$field) }}" type="{{ $field === 'email' ? 'email' : 'text' }}" @required(in_array($field, ['name', 'region', 'whatsapp'])) class="mt-1 block w-full rounded-xl border-gray-300 text-xs">
-                    <x-input-error :messages="$errors->get($field)" class="mt-1" />
-                </div>
+
+    <a href="{{ route('admin.umkms.index') }}" class="mb-4 inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark hover:underline">
+        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m14 6-6 6 6 6"/></svg>
+        Kembali ke daftar UMKM
+    </a>
+    <form method="POST" action="{{ $umkm->exists ? route('admin.umkms.update', $umkm) : route('admin.umkms.store') }}" class="grid gap-5 text-sm xl:grid-cols-2 xl:items-start">
+        @csrf
+        @if ($umkm->exists) @method('PUT') @endif
+
+        <div class="min-w-0 space-y-5">
+            @foreach ([
+                'Data UMKM' => ['name' => 'Nama UMKM', 'region' => 'Daerah asal'],
+                'Kontak dan Pembayaran' => ['whatsapp' => 'Nomor WhatsApp', 'email' => 'Email (boleh kosong)', 'bank_name' => 'Nama bank (boleh kosong)', 'account_name' => 'Nama pemilik rekening (boleh kosong)', 'account_number' => 'Nomor rekening (boleh kosong)'],
+            ] as $heading => $fields)
+                <section class="rounded-[22px] border border-cream-200 bg-white p-5 shadow-warm sm:p-6">
+                    <h2 class="mb-4 font-serif text-xl font-bold text-brown-900">{{ $heading }}</h2>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        @foreach ($fields as $field => $label)
+                            <div class="min-w-0">
+                                <x-input-label :for="$field" :value="$label" class="!font-semibold !text-brown-800" />
+                                <input id="{{ $field }}" name="{{ $field }}" value="{{ old($field, $umkm->$field) }}" type="{{ $field === 'email' ? 'email' : 'text' }}" @required(in_array($field, ['name', 'region', 'whatsapp'])) class="mt-1 block w-full rounded-xl border-cream-300 text-sm focus:border-terracotta focus:ring-terracotta">
+                                <x-input-error :messages="$errors->get($field)" class="mt-1" />
+                            </div>
+                        @endforeach
+                    </div>
+                </section>
             @endforeach
+        </div>
+
+        <section class="min-w-0 rounded-[22px] border border-cream-200 bg-white p-5 shadow-warm sm:p-6">
+            <h2 class="mb-4 font-serif text-xl font-bold text-brown-900">Lokasi</h2>
             <div>
-                <x-input-label for="address" value="Alamat UMKM" />
-                <textarea id="address" name="address" required maxlength="2000" class="mt-1 block w-full rounded-xl border-gray-300 text-xs">{{ old('address', $umkm->address) }}</textarea>
+                <x-input-label for="address" value="Alamat UMKM" class="!font-semibold !text-brown-800" />
+                <textarea id="address" name="address" required maxlength="2000" class="mt-1 block w-full rounded-xl border-cream-300 text-sm focus:border-terracotta focus:ring-terracotta">{{ old('address', $umkm->address) }}</textarea>
                 <x-input-error :messages="$errors->get('address')" class="mt-1" />
             </div>
-            <fieldset class="p-4 rounded-xl border border-cream-200 space-y-3">
-                <legend class="font-semibold">Lokasi di peta (wajib)</legend>
-                <p>Cari alamat untuk mengisi titik lokasi. Koordinat juga boleh diisi atau diperbaiki sendiri.</p>
-                <button type="button" id="find-location" class="px-4 py-2 rounded-xl bg-cream-200">Cari di peta</button>
-                <p id="location-message" role="status"></p>
+            <fieldset class="mt-5 min-w-0 space-y-3 rounded-xl border border-cream-200 bg-cream-50 p-4">
+                <legend class="px-1 font-semibold text-brown-800">Lokasi di peta (wajib)</legend>
+                <p class="text-xs text-brown-600">Cari alamat untuk mengisi titik lokasi. Koordinat juga boleh diisi atau diperbaiki sendiri.</p>
+                <button type="button" id="find-location" class="rounded-xl bg-cream-200 px-4 py-2 text-xs font-semibold text-brown-800 hover:bg-cream-300">Cari di peta</button>
+                <p id="location-message" role="status" class="text-xs"></p>
                 <div id="umkm-map" class="h-80 rounded-2xl border border-cream-200 overflow-hidden isolate"></div>
-                <p>Klik peta atau geser pin untuk menentukan lokasi persis UMKM.</p>
-                @foreach (['latitude' => 'Lintang (latitude)', 'longitude' => 'Bujur (longitude)'] as $field => $label)
-                    <div>
-                        <x-input-label :for="$field" :value="$label" />
-                        <input id="{{ $field }}" name="{{ $field }}" type="number" step="any" min="{{ $field === 'latitude' ? -90 : -180 }}" max="{{ $field === 'latitude' ? 90 : 180 }}" required value="{{ old($field, $umkm->$field) }}" class="mt-1 block w-full rounded-xl border-gray-300 text-xs">
-                        <x-input-error :messages="$errors->get($field)" class="mt-1" />
-                    </div>
-                @endforeach
+                <p class="text-xs text-brown-600">Klik peta atau geser pin untuk menentukan lokasi persis UMKM.</p>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    @foreach (['latitude' => 'Lintang (latitude)', 'longitude' => 'Bujur (longitude)'] as $field => $label)
+                        <div class="min-w-0">
+                            <x-input-label :for="$field" :value="$label" class="!font-semibold !text-brown-800" />
+                            <input id="{{ $field }}" name="{{ $field }}" type="number" step="any" min="{{ $field === 'latitude' ? -90 : -180 }}" max="{{ $field === 'latitude' ? 90 : 180 }}" required value="{{ old($field, $umkm->$field) }}" class="mt-1 block w-full rounded-xl border-cream-300 text-sm focus:border-terracotta focus:ring-terracotta">
+                            <x-input-error :messages="$errors->get($field)" class="mt-1" />
+                        </div>
+                    @endforeach
+                </div>
             </fieldset>
-            <button class="px-5 py-2.5 rounded-xl bg-terracotta text-white font-semibold">Simpan UMKM</button>
-        </form>
-    </div>
+        </section>
+        <div class="flex justify-end xl:col-span-2">
+            <button class="rounded-xl bg-terracotta-dark px-5 py-2.5 text-xs font-semibold text-white hover:bg-terracotta-700">Simpan UMKM</button>
+        </div>
+    </form>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script>

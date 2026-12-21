@@ -2,20 +2,24 @@
     <x-slot name="header">Pengiriman & Lokasi Toko</x-slot>
 
     <div class="space-y-6">
-        @include('admin.delivery-settings.payment-form')
-        <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
-            <h2 class="font-serif font-bold text-lg text-brown-900">Persentase mark up harga</h2>
-            <p class="text-xs text-brown-500 mt-1">Harga jual = harga UMKM + persentase ini</p>
-            <p class="text-xs text-brown-500 mt-1">Harga jual dibulatkan ke atas ke kelipatan Rp500. Perubahan berlaku untuk semua produk, tetapi tidak mengubah pesanan lama.</p>
-            <form method="POST" action="{{ route('admin.delivery-settings.markup') }}" class="mt-4 space-y-3">
-                @csrf @method('PATCH')
-                <label for="markup-percent" class="block text-xs font-semibold">Persentase mark up (%)</label>
-                <input id="markup-percent" name="markup_percent" type="number" min="0" max="100" step="0.01" required value="{{ old('markup_percent', \App\Models\StoreSetting::markupPercent()) }}" class="rounded-xl border-cream-300 text-sm">
-                <x-input-error :messages="$errors->get('markup_percent')" />
-                <button class="px-5 py-3 rounded-xl text-xs font-semibold bg-terracotta text-white">Simpan dan perbarui harga jual</button>
-            </form>
-        </section>
-        <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
+        <div class="grid gap-6 lg:grid-cols-2 lg:items-start">
+            <section class="min-w-0 bg-white rounded-[22px] p-5 sm:p-6 border border-cream-200 shadow-warm">
+                <h2 class="font-serif font-bold text-lg text-brown-900">Persentase mark up harga</h2>
+                <p class="text-xs text-brown-500 mt-1">Harga jual = harga UMKM + persentase ini</p>
+                <p class="text-xs text-brown-500 mt-1">Harga jual dibulatkan ke atas ke kelipatan Rp500. Perubahan berlaku untuk semua produk, tetapi tidak mengubah pesanan lama.</p>
+                <form method="POST" action="{{ route('admin.delivery-settings.markup') }}" class="mt-4 space-y-3">
+                    @csrf @method('PATCH')
+                    <div class="max-w-56">
+                        <label for="markup-percent" class="block text-xs font-semibold text-brown-800">Persentase mark up (%)</label>
+                        <x-admin-field id="markup-percent" name="markup_percent" type="number" min="0" max="100" step="0.01" required :value="old('markup_percent', \App\Models\StoreSetting::markupPercent())" />
+                        <x-input-error :messages="$errors->get('markup_percent')" class="mt-1" />
+                    </div>
+                    <button class="px-5 py-3 rounded-xl text-xs font-semibold bg-terracotta-dark text-white hover:bg-terracotta-700">Simpan dan perbarui harga jual</button>
+                </form>
+            </section>
+            @include('admin.delivery-settings.payment-form')
+        </div>
+        <section class="bg-white rounded-[22px] p-5 sm:p-6 border border-cream-200 shadow-warm">
             <div class="mb-5">
                 <h2 class="font-serif font-bold text-lg text-brown-900">Lokasi Asal Pengiriman</h2>
                 <p class="text-xs text-brown-500 mt-1">Cari alamat toko atau klik peta untuk menentukan titik asal jarak pengiriman.</p>
@@ -59,39 +63,71 @@
             </form>
         </section>
 
-        <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
-            <div class="mb-5">
-                <h2 class="font-serif font-bold text-lg text-brown-900">Zona & Tarif Ongkir</h2>
-                <p class="text-xs text-brown-500 mt-1">Atur rentang jarak jalan dan biaya yang digunakan checkout. Zona harus tidak tumpang tindih agar tarifnya jelas.</p>
+        <section class="overflow-hidden rounded-[22px] border border-cream-200 bg-white shadow-warm">
+            <div class="p-5 sm:px-6">
+                <h2 class="font-serif text-lg font-bold text-brown-900">Zona dan tarif ongkir</h2>
+                <p class="mt-1 text-xs text-brown-500">Atur rentang jarak jalan dan biaya yang digunakan checkout. Zona harus tidak tumpang tindih agar tarifnya jelas.</p>
             </div>
-            <div class="space-y-3">
-                @forelse ($zones as $zone)
-                    <form method="POST" action="{{ route('admin.delivery-settings.zones.update', $zone) }}" class="grid grid-cols-1 md:grid-cols-[1.3fr_1fr_1fr_1fr_auto_auto] gap-3 items-end p-4 rounded-2xl border border-cream-200">
-                        @csrf @method('PATCH')
-                        <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Nama zona</label><input name="name" required maxlength="100" value="{{ $zone->name }}" class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
-                        <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Dari (km)</label><input name="min_distance" type="number" min="0" step="0.1" required value="{{ $zone->min_distance }}" class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
-                        <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Sampai (km)</label><input name="max_distance" type="number" min="0" step="0.1" required value="{{ $zone->max_distance }}" class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
-                        <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Ongkir (Rp)</label><input name="shipping_cost" type="number" min="0" step="1000" required value="{{ $zone->shipping_cost }}" class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
-                        <label class="flex items-center gap-2 text-xs text-brown-700 pb-2"><input type="checkbox" name="is_active" value="1" @checked($zone->is_active)> Aktif</label>
-                        <button class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-terracotta text-white hover:bg-terracotta-dark">Simpan</button>
-                    </form>
-                @empty
-                    <p class="p-4 text-sm text-brown-500 bg-cream-50 rounded-xl">Belum ada zona ongkir.</p>
-                @endforelse
+            <div class="overflow-x-auto border-y border-cream-100">
+                <table class="w-full min-w-[580px] text-left text-xs">
+                    <thead class="bg-cream-100 text-brown-800">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">Nama zona</th>
+                            <th scope="col" class="px-4 py-3">Dari (km)</th>
+                            <th scope="col" class="px-4 py-3">Sampai (km)</th>
+                            <th scope="col" class="px-4 py-3">Ongkir (Rp)</th>
+                            <th scope="col" class="px-4 py-3">Status</th>
+                        </tr>
+                    </thead>
+                    @forelse ($zones as $zone)
+                        <tbody class="border-b border-cream-100 last:border-b-0">
+                            <tr class="transition-colors hover:bg-cream-50">
+                                <th scope="row" class="px-4 py-3 font-semibold text-brown-900">{{ $zone->name }}</th>
+                                <td class="px-4 py-3 tabular-nums">{{ $zone->min_distance }}</td>
+                                <td class="px-4 py-3 tabular-nums">{{ $zone->max_distance }}</td>
+                                <td class="px-4 py-3 tabular-nums">{{ number_format($zone->shipping_cost, 0, ',', '.') }}</td>
+                                <td class="px-4 py-3"><span class="rounded-full px-2.5 py-1 font-semibold {{ $zone->is_active ? 'bg-sage-100 text-sage-800' : 'bg-gray-100 text-gray-700' }}">{{ $zone->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
+                            </tr>
+                            <tr>
+                                <td colspan="5" class="px-4 pb-3">
+                                    <details>
+                                        <summary class="w-fit cursor-pointer py-2 font-semibold text-terracotta-dark hover:underline">Ubah <span class="sr-only">{{ $zone->name }}</span></summary>
+                                        <form method="POST" action="{{ route('admin.delivery-settings.zones.update', $zone) }}" class="grid grid-cols-1 gap-3 rounded-xl border border-cream-200 bg-cream-50 p-4 text-xs sm:grid-cols-2 xl:grid-cols-4 items-end">
+                                            @csrf @method('PATCH')
+                                            <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Nama zona</label><input name="name" required maxlength="100" value="{{ $zone->name }}" class="w-full rounded-xl border-cream-300 px-3 py-2 focus:border-terracotta focus:ring-terracotta"></div>
+                                            <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Dari (km)</label><input name="min_distance" type="number" min="0" step="0.1" required value="{{ $zone->min_distance }}" class="w-full rounded-xl border-cream-300 px-3 py-2 focus:border-terracotta focus:ring-terracotta"></div>
+                                            <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Sampai (km)</label><input name="max_distance" type="number" min="0" step="0.1" required value="{{ $zone->max_distance }}" class="w-full rounded-xl border-cream-300 px-3 py-2 focus:border-terracotta focus:ring-terracotta"></div>
+                                            <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Ongkir (Rp)</label><input name="shipping_cost" type="number" min="0" step="1000" required value="{{ $zone->shipping_cost }}" class="w-full rounded-xl border-cream-300 px-3 py-2 focus:border-terracotta focus:ring-terracotta"></div>
+                                            <div class="flex items-center justify-between gap-3 md:justify-start md:pb-2.5">
+                                                <label class="flex items-center gap-2 text-brown-700"><input type="checkbox" name="is_active" value="1" @checked($zone->is_active) class="rounded border-cream-300 text-terracotta focus:ring-terracotta"> Aktif</label>
+                                            </div>
+                                            <button class="rounded-xl bg-terracotta-dark px-4 py-2.5 text-xs font-semibold text-white hover:bg-terracotta-700">Simpan</button>
+                                        </form>
+                                    </details>
+                                </td>
+                            </tr>
+                        </tbody>
+                    @empty
+                        <tbody><tr><td colspan="5" class="p-8 text-center text-sm text-brown-500">Belum ada zona ongkir.</td></tr></tbody>
+                    @endforelse
+                </table>
             </div>
-            <div class="mt-6 pt-5 border-t border-cream-200">
-                <h3 class="font-semibold text-sm text-brown-900 mb-3">Tambah zona ongkir</h3>
-                <form method="POST" action="{{ route('admin.delivery-settings.zones.store') }}" class="grid grid-cols-1 md:grid-cols-[1.3fr_1fr_1fr_1fr_auto_auto] gap-3 items-end">
-                    @csrf
-                    <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Nama zona</label><input name="name" required maxlength="100" placeholder="Zona baru" class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
-                    <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Dari (km)</label><input name="min_distance" type="number" min="0" step="0.1" required class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
-                    <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Sampai (km)</label><input name="max_distance" type="number" min="0" step="0.1" required class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
-                    <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Ongkir (Rp)</label><input name="shipping_cost" type="number" min="0" step="1000" required class="w-full py-2 px-3 rounded-lg border-cream-300 text-xs"></div>
-                    <label class="flex items-center gap-2 text-xs text-brown-700 pb-2"><input type="checkbox" name="is_active" value="1" checked> Aktif</label>
-                    <button class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-sage-700 text-white hover:bg-sage-800">Tambah</button>
-                </form>
-            </div>
-            <p class="mt-4 text-[11px] leading-relaxed text-brown-500">Peringatan: pesanan yang sudah dibuat menyimpan ongkir saat checkout. Perubahan zona hanya berlaku untuk pesanan berikutnya.</p>
+            <p class="p-5 text-[11px] leading-relaxed text-brown-500 sm:px-6">Peringatan: pesanan yang sudah dibuat menyimpan ongkir saat checkout. Perubahan zona hanya berlaku untuk pesanan berikutnya.</p>
+        </section>
+
+        <section class="rounded-[22px] border border-cream-200 bg-white p-5 shadow-warm sm:p-6">
+            <h3 class="mb-4 font-serif text-lg font-bold text-brown-900">Tambah zona ongkir</h3>
+            <form method="POST" action="{{ route('admin.delivery-settings.zones.store') }}" class="grid gap-4 text-xs lg:grid-cols-4">
+                @csrf
+                <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Nama zona</label><input name="name" required maxlength="100" placeholder="Zona baru" class="w-full rounded-xl border-cream-300 px-3 py-2 focus:border-terracotta focus:ring-terracotta"></div>
+                <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Dari (km)</label><input name="min_distance" type="number" min="0" step="0.1" required class="w-full rounded-xl border-cream-300 px-3 py-2 focus:border-terracotta focus:ring-terracotta"></div>
+                <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Sampai (km)</label><input name="max_distance" type="number" min="0" step="0.1" required class="w-full rounded-xl border-cream-300 px-3 py-2 focus:border-terracotta focus:ring-terracotta"></div>
+                <div><label class="block text-[11px] font-semibold text-brown-600 mb-1">Ongkir (Rp)</label><input name="shipping_cost" type="number" min="0" step="1000" required class="w-full rounded-xl border-cream-300 px-3 py-2 focus:border-terracotta focus:ring-terracotta"></div>
+                <div class="flex items-center justify-between gap-4 lg:col-span-4">
+                    <label class="flex items-center gap-2 text-brown-700"><input type="checkbox" name="is_active" value="1" checked class="rounded border-cream-300 text-terracotta focus:ring-terracotta"> Aktif</label>
+                    <button class="rounded-xl bg-terracotta-dark px-4 py-2.5 text-xs font-semibold text-white hover:bg-terracotta-700">Tambah</button>
+                </div>
+            </form>
         </section>
     </div>
 

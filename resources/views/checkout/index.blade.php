@@ -7,14 +7,9 @@
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     </x-slot>
 
-    <div class="bg-cream-100/60 border-b border-cream-200 py-8">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 class="font-serif font-bold text-3xl text-brown-900 mb-1">Checkout Pesanan</h1>
-            <p class="text-xs sm:text-sm text-brown-600">Lengkapi data pengiriman dan pilih metode pembayaran.</p>
-        </div>
-    </div>
+    <x-page-header eyebrow="CHECKOUT" title="Satu langkah lagi" subtitle="Lengkapi data pengiriman dan pilih cara pembayaran." />
 
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         @if (session('error'))
             <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium">
                 {{ session('error') }}
@@ -31,19 +26,19 @@
             })->values();
         @endphp
         @include('checkout.group-script')
-        <p class="mb-5 p-4 bg-cream-100 rounded-2xl text-xs">Keranjang dari beberapa UMKM akan dipecah menjadi beberapa pesanan, dibayar terpisah.</p>
+        <p class="mb-5 p-4 bg-sage-100 rounded-2xl text-sm text-sage-900">Keranjang dari beberapa UMKM akan dipecah menjadi beberapa pesanan, dibayar terpisah.</p>
         <form method="POST" action="{{ route('checkout.store') }}"
               x-data="checkoutUmkm(@js($initialMethod), @js($groupData))"
               x-init="calculateDistance()" @buyer-point.window="calculateDistance()" @buyer-address-changing.window="invalidateLocation()" @submit="if (!ready || submitting) { $event.preventDefault(); return; } submitting = true"
-              class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+              class="grid grid-cols-1 lg:grid-cols-[1.7fr_1fr] gap-8 items-start">
             @csrf
 
-            <div class="lg:col-span-2 space-y-6">
+            <div class="space-y-6">
                 <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
-                    <h2 class="font-serif font-bold text-lg text-brown-900 mb-4">1. Metode Pengambilan</h2>
+                    <h2 class="font-serif font-bold text-2xl text-brown-900 mb-6 flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-terracotta-dark text-white flex items-center justify-center text-base">1</span>Metode pengambilan</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <label class="flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-colors"
-                               :class="method === 'delivery' ? 'border-terracotta bg-terracotta-50' : 'border-cream-200 hover:border-cream-300'">
+                               :class="method === 'delivery' ? 'border-terracotta-dark bg-terracotta-50' : 'border-cream-200 hover:border-cream-300'">
                             <input type="radio" name="delivery_method" value="delivery"
                                    x-model="method" @change="setMethod('delivery')"
                                    class="mt-1 w-4 h-4 text-terracotta focus:ring-terracotta border-cream-300">
@@ -53,7 +48,7 @@
                             </div>
                         </label>
                         <label class="flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-colors"
-                               :class="method === 'pickup' ? 'border-terracotta bg-terracotta-50' : 'border-cream-200 hover:border-cream-300'">
+                               :class="method === 'pickup' ? 'border-terracotta-dark bg-terracotta-50' : 'border-cream-200 hover:border-cream-300'">
                             <input type="radio" name="delivery_method" value="pickup"
                                    x-model="method" @change="setMethod('pickup')"
                                    class="mt-1 w-4 h-4 text-terracotta focus:ring-terracotta border-cream-300">
@@ -67,7 +62,7 @@
                 </section>
 
                 <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
-                    <h2 class="font-serif font-bold text-lg text-brown-900 mb-4">2. Data Penerima</h2>
+                    <h2 class="font-serif font-bold text-2xl text-brown-900 mb-6 flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-terracotta-dark text-white flex items-center justify-center text-base">2</span>Data penerima</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="recipient_name" class="block text-xs font-semibold text-brown-700 mb-1.5">Nama Penerima</label>
@@ -99,23 +94,23 @@
                     <div class="mt-5 space-y-2" x-show="method === 'delivery'" x-cloak>
                         <div class="flex items-center justify-between gap-3">
                             <label for="delivery-search" class="block text-xs font-semibold text-brown-700">Cari alamat pengiriman</label>
-                            <button type="button" id="use-my-location" class="text-xs font-semibold text-terracotta hover:underline">Gunakan GPS</button>
+                            <button type="button" id="use-my-location" class="bg-sage-100 text-sage-800 font-bold px-4 py-2 rounded-full text-sm">Gunakan GPS</button>
                         </div>
                         <div class="flex gap-2">
-                            <input id="delivery-search" type="text" class="w-full py-2.5 px-4 rounded-xl border-cream-300 text-sm" placeholder="Ketik nama desa, jalan, atau kecamatan">
-                            <button type="button" id="search-delivery-address" class="shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-terracotta text-white">Cari</button>
+                            <input id="delivery-search" type="text" class="w-full rounded-2xl border-2 border-cream-300 px-4 py-3 text-sm focus:border-terracotta-dark focus:ring-2 focus:ring-terracotta/20" placeholder="Ketik nama desa, jalan, atau kecamatan">
+                            <button type="button" id="search-delivery-address" class="shrink-0 px-5 py-3 rounded-2xl text-sm font-bold bg-terracotta-dark text-white hover:bg-terracotta-700">Cari</button>
                         </div>
-                        <div id="delivery-map" class="h-72 rounded-2xl border border-cream-200 overflow-hidden"></div>
+                        <div id="delivery-map" class="h-72 sm:h-80 rounded-2xl border-2 border-cream-200 overflow-hidden"></div>
                         <input type="hidden" id="delivery_latitude" name="delivery_latitude" value="{{ old('delivery_latitude') }}">
                         <input type="hidden" id="delivery_longitude" name="delivery_longitude" value="{{ old('delivery_longitude') }}">
-                        <p class="text-xs text-brown-600" x-text="locationStatus"></p>
+                        <p class="text-sm font-semibold text-sage-700" x-text="locationStatus"></p>
                         @error('delivery_latitude') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                         @error('delivery_longitude') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
                 </section>
 
                 <section class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
-                    <h2 class="font-serif font-bold text-lg text-brown-900 mb-4">3. Metode Pembayaran</h2>
+                    <h2 class="font-serif font-bold text-2xl text-brown-900 mb-6 flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-terracotta-dark text-white flex items-center justify-center text-base">3</span>Metode pembayaran</h2>
                     <div class="space-y-3" x-data="{ pay: '{{ old('payment_method', 'transfer') }}' }">
                         <label class="flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-colors"
                                :class="pay === 'transfer' ? 'border-terracotta bg-terracotta-50' : 'border-cream-200 hover:border-cream-300'">
@@ -140,9 +135,9 @@
                 </section>
             </div>
 
-            <div class="space-y-6 sticky top-24">
-                <div class="bg-white rounded-3xl p-6 border border-cream-200 shadow-warm">
-                    <h3 class="font-serif font-bold text-lg text-brown-900 mb-4">Ringkasan per UMKM</h3>
+            <div class="space-y-6 sticky top-28">
+                <div class="rounded-3xl bg-white border border-cream-200 p-6 shadow-warm">
+                    <h3 class="font-serif font-bold text-2xl text-brown-900 mb-6">Ringkasan per UMKM</h3>
                     @foreach ($groups->values() as $groupItems)
                         @php $umkm = $groupItems->first()->product?->umkm; @endphp
                         <section class="mb-5 pb-4 border-b border-cream-200 space-y-2 text-xs">
@@ -158,10 +153,10 @@
                         </section>
                     @endforeach
                     <div class="flex justify-between items-center mb-5 text-sm font-bold">
-                        <span>Total keseluruhan</span><span class="text-terracotta" x-text="ready ? formatRupiah(total) : 'Menunggu ongkir'"></span>
+                        <span>Total keseluruhan</span><span class="text-2xl text-terracotta-dark" x-text="ready ? formatRupiah(total) : 'Menunggu ongkir'"></span>
                     </div>
                     <button type="submit" :disabled="!ready || submitting"
-                            class="disabled:opacity-50 disabled:cursor-not-allowed w-full py-3.5 px-6 rounded-2xl font-semibold text-sm bg-terracotta text-white hover:bg-terracotta-dark transition-colors shadow-warm"
+                            class="disabled:opacity-50 disabled:cursor-not-allowed w-full py-4 px-6 rounded-2xl font-bold text-base bg-terracotta-dark text-white hover:bg-terracotta-700 transition-colors shadow-warm"
                             x-text="submitting ? 'Memproses pesanan...' : 'Buat Pesanan Sekarang'">
                         Buat Pesanan Sekarang
                     </button>

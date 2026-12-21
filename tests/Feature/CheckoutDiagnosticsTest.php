@@ -34,6 +34,6 @@ class CheckoutDiagnosticsTest extends TestCase
             ->get(route('admin.delivery-settings.index'))
             ->assertOk()
             ->assertSee('Lokasi Asal Pengiriman')
-            ->assertSee('Zona & Tarif Ongkir', false);
+            ->assertSeeText('Zona dan tarif ongkir');
     }
 }

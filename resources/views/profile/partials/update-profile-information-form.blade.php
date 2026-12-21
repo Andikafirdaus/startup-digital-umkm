@@ -1,68 +1,41 @@
 <section>
     <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Profile Information') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __("Update your account's profile information and email address.") }}
-        </p>
+        <h2 class="font-serif font-bold text-2xl text-brown-900">Data akun</h2>
+        <p class="mt-2 text-brown-600">Data ini dipakai untuk mengisi checkout dan menghubungi Anda soal pesanan.</p>
     </header>
 
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" class="mt-6 max-w-xl space-y-6">
         @csrf
         @method('patch')
 
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
-        </div>
+        <x-auth-field name="name" label="Nama lengkap" :value="$user->name" autofocus autocomplete="name" />
 
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
+            <x-auth-field name="email" label="Email" type="email" :value="$user->email" autocomplete="username" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <div>
-                    <p class="text-sm mt-2 text-gray-800">
-                        {{ __('Your email address is unverified.') }}
-
-                        <button form="send-verification" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                            {{ __('Click here to re-send the verification email.') }}
-                        </button>
+                <div class="mt-3 rounded-2xl bg-cream-100 p-4 text-sm text-brown-800">
+                    <p>
+                        Alamat email Anda belum diverifikasi.
+                        <button form="send-verification" class="font-bold text-terracotta-dark underline">Kirim ulang email verifikasi.</button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-green-600">
-                            {{ __('A new verification link has been sent to your email address.') }}
-                        </p>
+                        <p class="mt-2 font-semibold text-sage-800">Tautan verifikasi baru sudah dikirim ke email Anda.</p>
                     @endif
                 </div>
             @endif
         </div>
 
-        <div>
-            <x-input-label for="phone" value="No. WhatsApp" />
-            <x-text-input id="phone" name="phone" type="tel" class="mt-1 block w-full" :value="old('phone', $user->phone)" placeholder="Contoh: 081234567890" autocomplete="tel" />
-            <x-input-error class="mt-2" :messages="$errors->get('phone')" />
-        </div>
+        <x-auth-field name="phone" label="No. WhatsApp aktif" type="tel" :value="$user->phone" :required="false" placeholder="Contoh: 081234567890" autocomplete="tel" />
+        <x-auth-field name="address" label="Alamat lengkap" :value="$user->address" :required="false" textarea :rows="3" placeholder="Nama jalan, nomor rumah, RT/RW, patokan" />
 
-        <div>
-            <x-input-label for="address" value="Alamat Lengkap" />
-            <textarea id="address" name="address" rows="3"
-                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-terracotta focus:ring focus:ring-terracotta/20 text-sm"
-                      placeholder="Nama jalan, nomor rumah, RT/RW, patokan">{{ old('address', $user->address) }}</textarea>
-            <x-input-error class="mt-2" :messages="$errors->get('address')" />
-        </div>
-
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+        <div class="space-y-3">
+            <x-auth-button>Simpan perubahan</x-auth-button>
 
             @if (session('status') === 'profile-updated')
                 <p
@@ -70,8 +43,8 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Saved.') }}</p>
+                    class="text-sm font-semibold text-sage-800"
+                >Perubahan berhasil disimpan.</p>
             @endif
         </div>
     </form>

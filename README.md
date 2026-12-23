@@ -79,14 +79,9 @@ Buka `http://localhost:8000`. Jika memakai virtual host Laragon, arahkan documen
 
 Seeder default hanya membuat akun, pengaturan toko, dan zona ongkir; tidak membuat kategori, produk, atau UMKM contoh.
 
-## Akun demo
+## Akun admin
 
-| Peran | Email | Password awal |
-| --- | --- | --- |
-| Admin | `admin@topleslokal.test` | `admin123dummy` |
-| Pembeli | `pembeli@topleslokal.test` | `pembeli123dummy` |
-
-Bersumber dari `AdminSeeder` dan `CustomerSeeder`. Keduanya memakai `firstOrCreate`, sehingga password akun yang sudah ada tidak direset. **Wajib ganti kredensial kedua akun dan hapus/ganti data dummy sebelum produksi.**
+Akun admin dibuat oleh `AdminSeeder` dari variabel `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di file `.env` lokal (lihat `.env.example`). Jalankan `php artisan migrate --seed`. Tidak ada akun pembeli dummy; pembeli mendaftar sendiri lewat halaman Daftar.
 
 ## Scheduler kedaluwarsa pesanan
 
